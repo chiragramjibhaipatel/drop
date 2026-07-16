@@ -1,0 +1,88 @@
+<!-- @dsCard group="Personal Site" viewport="1440x900" subtitle="Log-first home — bench, log, hero, footer (option 4a)" name="Home" -->
+<!-- @startingPoint section="Personal Site" subtitle="Full log-first home page, interactive" viewport="1440x900" -->
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../styles.css">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+<script src="../../components/preview-loader.js"></script>
+<style>body{margin:0;background:var(--bg)}</style>
+</head><body><div id="root"><div style="min-height:100vh"></div></div>
+<script type="text/babel">
+let DS = {};
+
+const FILTERS = ["Themes", "Storefront API", "Admin API", "Checkout", "Remix", "Shopify updates"];
+const ITEMS = [
+  { kind: "Note", title: "Winter '26 Editions: what actually matters for app developers", tag: "Shopify updates", len: "6 min", tags: ["Shopify updates"] },
+  { kind: "Article", title: "Checkout UI extensions: what you can and cannot touch", tag: "Checkout", len: "12 min", tags: ["Checkout"] },
+  { kind: "Video", title: "Ship a Shopify app scaffold in sixty seconds", tag: "CLI", len: "0:58", tags: ["Admin API"] },
+  { kind: "Article", title: "Remix loaders or App Proxy: where your Shopify data should live", tag: "Remix", len: "9 min", tags: ["Remix", "Storefront API"] },
+  { kind: "Article", title: "Cart Transform functions: bundles without duplicate SKUs", tag: "Storefront API", len: "10 min", tags: ["Storefront API", "Checkout"] },
+  { kind: "Video", title: "Theme blocks and app blocks, told apart quickly", tag: "Themes", len: "0:52", tags: ["Themes"] },
+  { kind: "Article", title: "Metafields at scale: modeling data for a 100,000-SKU catalog", tag: "Admin API", len: "14 min", tags: ["Admin API"] },
+  { kind: "Video", title: "Debug a failing webhook with a single curl", tag: "Webhooks", len: "1:01", tags: ["Admin API"] },
+  { kind: "Article", title: "Section groups in Online Store 2.0: layout without page templates", tag: "Themes", len: "8 min", tags: ["Themes"] }
+];
+
+function Home() {
+  const { Button, Kicker, SectionHeading, Chip, NowCard, BuildCard, LogRow, Hairline, TextInput, SubscribeForm, HonkHorn, PalettePicker } = DS;
+  const [filters, setFilters] = React.useState([]);
+  const [sort, setSort] = React.useState("newest");
+  let items = filters.length === 0 ? ITEMS.slice() : ITEMS.filter((i) => i.tags.some((t) => filters.includes(t)));
+  if (sort === "oldest") items.reverse();
+  const toggle = (label) => setFilters((f) => (f.includes(label) ? f.filter((x) => x !== label) : f.concat(label)));
+  return (
+    <div style={{ fontFamily: "var(--font-body)", color: "var(--text)", maxWidth: "1440px", margin: "0 auto" }}>
+
+      <section style={{ padding: "48px var(--gutter-page) 8px" }}>
+        <Kicker style={{ marginBottom: "16px" }}>On the bench right now</Kicker>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "var(--gap-card-grid)" }}>
+          <NowCard tag="Building" horn>A checkout UI extension series — scaffold to review-ready listing.</NowCard>
+          <NowCard tag="Writing" horn>Shopify Functions in production: limits, testing, deployment.</NowCard>
+          <NowCard tag="Recording" horn>Sixty-second Remix loader + Admin GraphQL builds.</NowCard>
+        </div>
+      </section>
+
+      <section style={{ padding: "40px var(--gutter-page) 48px" }}>
+        <SectionHeading title="The log" note="tutorials, notes and one-minute builds — from real work, client left out" style={{ marginBottom: "16px" }} />
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center", marginBottom: "20px" }}>
+          <Button variant="neutral" onClick={() => setSort(sort === "newest" ? "oldest" : "newest")} style={{ width: "104px", marginRight: "8px", justifyContent: "center", padding: "7px 0" }}>{sort === "newest" ? "Newest ↓" : "Oldest ↑"}</Button>
+          {FILTERS.map((label) => <Chip key={label} label={label} active={filters.includes(label)} onClick={() => toggle(label)} />)}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          {items.map((it, i) => <LogRow key={it.title} kind={it.kind} title={it.title} tag={it.tag} len={it.len} last={i === items.length - 1} />)}
+          {items.length === 0 && <div style={{ padding: "24px 0", fontSize: "13px", color: "var(--soft)" }}>Nothing filed under this yet — it's on the bench above.</div>}
+        </div>
+      </section>
+
+      <header style={{ display: "grid", gridTemplateColumns: "1.3fr 0.7fr", gap: "var(--gap-hero)", padding: "48px var(--gutter-page) 64px", alignItems: "center", background: "var(--hairline-fade) no-repeat top / 100% 1px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--gap-stack)" }}>
+          <Kicker>Shopify · Remix · Full-stack</Kicker>
+          <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 200, fontSize: "var(--type-hero-size)", lineHeight: "var(--type-hero-lh)", letterSpacing: "var(--type-hero-ls)", margin: 0, maxWidth: "20ch" }}>Full-stack Shopify development, documented in public.</h1>
+          <p style={{ fontSize: "var(--type-body-size)", lineHeight: "var(--type-body-lh)", margin: 0, maxWidth: "54ch", color: "var(--muted)" }}>I'm Chirag. I build Shopify apps, checkout extensions and Remix storefronts — and publish what production teaches me as tutorials, one-minute videos and working notes.</p>
+          <div style={{ display: "flex", gap: "12px", marginTop: "8px" }}>
+            <Button href="#">Read the latest tutorial</Button>
+            <Button variant="ghost" href="#">Watch a 60-second build →</Button>
+          </div>
+        </div>
+        <div style={{ width: "100%", height: "380px", borderRadius: "var(--radius-md)", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--placeholder-bg)" }}>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--soft)", background: "var(--surface)", padding: "6px 12px", borderRadius: "6px" }}>portrait — dark background works best</span>
+        </div>
+      </header>
+
+      <footer style={{ padding: "40px var(--gutter-page) 96px", background: "var(--hairline-fade) no-repeat top / 100% 1px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1.3fr 0.7fr", gap: "var(--gap-hero)", alignItems: "center" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <SectionHeading size="lg" title="Working on something Shopify-shaped?" />
+            <p style={{ fontSize: "13.5px", lineHeight: 1.6, color: "var(--muted)", margin: 0 }}>Collaborations, teaching, or a second pair of eyes before app review — <a href="#" style={{ color: "var(--accent-hi)", borderBottom: "1px solid var(--accent)", textDecoration: "none" }}>hello@chirag.dev</a>.</p>
+          </div>
+          <SubscribeForm />
+        </div>
+      </footer>
+
+      <PalettePicker />
+    </div>
+  );
+}
+loadDS("../../components/").then((ds) => { DS = ds; ReactDOM.createRoot(document.getElementById("root")).render(<Home />); });
+</script></body></html>
