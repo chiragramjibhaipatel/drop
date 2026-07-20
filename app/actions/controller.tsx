@@ -42,8 +42,13 @@ export default createController(routes, {
     },
 
     async shot({ params }) {
+      // Both params are allowlisted, never escaped downstream. A path segment
+      // arrives URL-decoded, so without this a filename like
+      // `<image href=x onerror=…>.png` would reach the filesystem and be echoed
+      // into the placeholder SVG below — which browsers execute as script when
+      // the URL is opened directly.
       const type = SHOT_TYPES[path.extname(params.file).toLowerCase()]
-      if (!type || !/^[a-z0-9-]+$/.test(params.slug) || params.file.includes('/')) {
+      if (!type || !/^[a-z0-9-]+$/.test(params.slug) || !/^[a-z0-9._-]+$/i.test(params.file)) {
         return new Response('Not Found', { status: 404 })
       }
 
@@ -73,6 +78,12 @@ function placeholder(name: string): Response {
 </svg>`
 
   return new Response(svg, {
-    headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' },
+    headers: {
+      'Content-Type': 'image/svg+xml',
+      'Cache-Control': 'no-store',
+      // Belt and braces: even if a filename ever slips past the allowlist, this
+      // response can load nothing and run nothing.
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
+    },
   })
 }
