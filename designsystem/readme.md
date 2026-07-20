@@ -38,11 +38,18 @@ No icon font, no icon set. The system uses:
 If more icons are ever needed, use Phosphor (regular weight) — the source project loaded it but the final design uses none.
 
 ## Index
-- `styles.css` → `tokens/` (colors, typography, spacing, effects)
-- `guidelines/` — foundation specimen cards
-- `components/` — `actions/` (Button), `content/` (NowCard, LogRow, BuildCard, Chip, SectionHeading, Kicker), `forms/` (TextInput, SubscribeForm), `navigation/` (NavBar), `quirks/` (HonkHorn, PalettePicker)
-- `ui_kits/personal-site/` — full home-page recreation (`index.html`)
+
+The prototype this was extracted from has been replaced by the real site, so the
+design now lives where it is used:
+
+- `public/styles/tokens/` — colors, typography, spacing, effects
+- `public/styles/site.css` — every component class the site renders
+- `app/ui/` — live components (`bench.tsx`, `log.tsx`, `theme-widget.tsx`, pages)
 - `SKILL.md` — agent-skill entry point
+
+The original React component set, specimen cards, and static home-page kit were
+deleted once the site rendered the same design from real data. They are in git
+history at commit `2982561` if a reference is ever needed.
 
 ## Intentional additions
 - `Kicker` / `SectionHeading` — extracted as components because the dash-label pattern repeats on every section of the source.

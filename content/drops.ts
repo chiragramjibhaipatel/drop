@@ -1,0 +1,142 @@
+// Drops are markdown files in `drops/`. That directory is the source of truth:
+// the site reads it, and the `drop` skill writes it. Nothing here is generated,
+// cached, or duplicated into a database.
+//
+// Nothing in this file imports Remix.
+
+import * as fs from 'node:fs/promises'
+import * as path from 'node:path'
+
+import matter from 'gray-matter'
+
+import { countWords, extractTitle, renderMarkdown } from './markdown.ts'
+
+const DROPS_DIR = path.join(process.cwd(), 'drops')
+const WORDS_PER_MINUTE = 220
+
+export type DropStatus = 'draft' | 'ready' | 'published'
+
+// `type`, not `interface`: these cross into client entries, whose props must be
+// assignable to Remix's SerializableProps index signature. Interfaces do not get
+// an implicit index signature; type aliases do.
+export type Drop = {
+  slug: string
+  number: number
+  title: string
+  kind: string
+  tags: string[]
+  status: DropStatus
+  written: string
+  readingTime: string
+  href: string
+}
+
+export type DropPage = Drop & {
+  html: string
+  /** Frontmatter's honest record of what this was actually verified against. */
+  verifiedAgainst?: string
+  shopifyApiVersion?: string
+}
+
+export class DropError extends Error {}
+
+function parse(
+  slug: string,
+  source: string,
+): { drop: Drop; body: string; data: Record<string, unknown> } {
+  const { data, content } = matter(source)
+
+  const title = extractTitle(content)
+  if (!title) {
+    throw new DropError(`${slug}.md has no "# " heading, so it has no title.`)
+  }
+  if (typeof data.drop !== 'number') {
+    throw new DropError(`${slug}.md is missing a numeric "drop:" in its frontmatter.`)
+  }
+
+  const minutes = Math.max(1, Math.round(countWords(content) / WORDS_PER_MINUTE))
+
+  return {
+    body: content,
+    data,
+    drop: {
+      slug,
+      number: data.drop,
+      title,
+      kind: data.kind ?? 'Article',
+      tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+      status: data.status ?? 'draft',
+      written: toIsoDate(data.written),
+      readingTime: `${minutes} min`,
+      href: `/drops/${slug}`,
+    },
+  }
+}
+
+async function readDrop(slug: string) {
+  const source = await fs.readFile(path.join(DROPS_DIR, `${slug}.md`), 'utf8')
+  return parse(slug, source)
+}
+
+export interface ListOptions {
+  /** Drafts are visible while writing, never in production. */
+  includeDrafts?: boolean
+}
+
+/** Newest first. The homepage sorts client-side from here. */
+export async function listDrops({ includeDrafts = false }: ListOptions = {}): Promise<Drop[]> {
+  const entries = await fs.readdir(DROPS_DIR)
+  const slugs = entries.filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3))
+
+  const drops = await Promise.all(slugs.map(async (slug) => (await readDrop(slug)).drop))
+
+  return drops
+    .filter((drop) => drop.status === 'published' || includeDrafts)
+    .sort((a, b) => b.number - a.number)
+}
+
+/** The full article. Returns undefined when there is no such drop. */
+export async function getDrop(
+  slug: string,
+  { includeDrafts = false }: ListOptions = {},
+): Promise<DropPage | undefined> {
+  // Reject anything that could climb out of drops/ before it reaches the disk.
+  if (!/^[a-z0-9-]+$/.test(slug)) return undefined
+
+  let parsed
+  try {
+    parsed = await readDrop(slug)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined
+    throw error
+  }
+
+  const { drop, body, data } = parsed
+  if (drop.status !== 'published' && !includeDrafts) return undefined
+
+  return {
+    ...drop,
+    html: await renderMarkdown(stripTitle(body)),
+    verifiedAgainst: data.verified_against ? String(data.verified_against) : undefined,
+    shopifyApiVersion: data.shopify_api_version ? String(data.shopify_api_version) : undefined,
+  }
+}
+
+/**
+ * YAML dates arrive parsed as `Date`, whose default string form is a full
+ * timestamp with a timezone. Drops only ever state a day.
+ */
+function toIsoDate(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  return value ? String(value) : ''
+}
+
+/** The page renders the title itself, so drop it from the body. */
+function stripTitle(body: string): string {
+  return body.replace(/^#\s+.+$/m, '').trimStart()
+}
+
+/** Filter chips are derived from what is actually published, never hardcoded. */
+export function collectTags(drops: Drop[]): string[] {
+  return [...new Set(drops.flatMap((drop) => drop.tags))].sort()
+}

@@ -1,0 +1,78 @@
+import * as fs from 'node:fs/promises'
+import * as path from 'node:path'
+
+import { createController } from 'remix/router'
+
+import { collectTags, getDrop, listDrops } from '../../content/drops.ts'
+import { assetServer } from '../assets.ts'
+import { routes } from '../routes.ts'
+import { DropPage } from '../ui/drop-page.tsx'
+import { HomePage } from '../ui/home-page.tsx'
+import { NotFoundPage } from '../ui/not-found-page.tsx'
+
+// Drafts are readable while writing and invisible in production, so the site
+// is never empty locally just because nothing has shipped yet.
+const includeDrafts = process.env.NODE_ENV !== 'production'
+
+const SHOT_TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+}
+
+export default createController(routes, {
+  actions: {
+    async assets({ request }) {
+      return (await assetServer.fetch(request)) ?? new Response('Not Found', { status: 404 })
+    },
+
+    async home(context) {
+      const drops = await listDrops({ includeDrafts })
+      return context.render(<HomePage drops={drops} tags={collectTags(drops)} />)
+    },
+
+    async drop(context) {
+      const drop = await getDrop(context.params.slug, { includeDrafts })
+      if (!drop) {
+        return context.render(<NotFoundPage />, { status: 404 })
+      }
+      return context.render(<DropPage drop={drop} />)
+    },
+
+    async shot({ params }) {
+      const type = SHOT_TYPES[path.extname(params.file).toLowerCase()]
+      if (!type || !/^[a-z0-9-]+$/.test(params.slug) || params.file.includes('/')) {
+        return new Response('Not Found', { status: 404 })
+      }
+
+      try {
+        const file = await fs.readFile(path.join(process.cwd(), 'drops', params.slug, params.file))
+        return new Response(new Uint8Array(file), { headers: { 'Content-Type': type } })
+      } catch {
+        // Shots are captured by hand, so a drop is often written before its
+        // images exist. Show the gap instead of a broken-image icon.
+        return placeholder(params.file)
+      }
+    },
+  },
+})
+
+function placeholder(name: string): Response {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <defs>
+    <pattern id="s" width="28" height="28" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#232532"/>
+      <rect width="14" height="28" fill="#1c1e2b"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="540" fill="url(#s)"/>
+  <rect x="300" y="252" width="360" height="36" rx="6" fill="#232532"/>
+  <text x="480" y="276" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#75798c">${name} — not captured yet</text>
+</svg>`
+
+  return new Response(svg, {
+    headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' },
+  })
+}

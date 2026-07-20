@@ -1,7 +1,9 @@
 ---
 drop: 002
 status: draft
+kind: Article
 shape: war-story
+tags: [App Bridge, Remix]
 blocked_on: verbatim console error (see gap note)
 written: 2026-07-17
 shopify_api_version: 2026-01

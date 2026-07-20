@@ -1,6 +1,9 @@
 ---
 drop: 001
 status: draft
+kind: Article
+shape: tutorial
+tags: [App Bridge, Remix, Polaris]
 written: 2026-07-17
 shopify_api_version: 2026-01
 verified_against: App Bridge React `s-app-window`, Remix, Chrome 144 — shipped in production since 2026-03
