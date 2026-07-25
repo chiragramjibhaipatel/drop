@@ -9,6 +9,10 @@ export interface DocumentProps {
   description?: string
 }
 
+// Set GA_MEASUREMENT_ID (e.g. G-XXXXXXXXXX) to enable Google Analytics.
+// Unset in dev/test, so nothing is tracked there.
+const gaId = process.env.GA_MEASUREMENT_ID
+
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
     const { children, title, description } = handle.props
@@ -25,6 +29,8 @@ export function Document(handle: Handle<DocumentProps>) {
           <link rel="stylesheet" href="/styles/site.css" />
           <title>{title}</title>
           {description ? <meta name="description" content={description} /> : null}
+          {gaId ? <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script> : null}
+          {gaId ? <script src="/ga.js"></script> : null}
         </head>
         <body>
           <div class="page">{children}</div>
