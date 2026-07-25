@@ -1,12 +1,22 @@
-app = 'adrop'
-primary_region = 'bom'
+# Stage environment — the default target for local `flyctl deploy`.
+# Production lives in fly.production.toml and deploys only via CI on push to main.
+app = 'adrop-stage'
+primary_region = 'iad'
 
 [http_service]
   internal_port = 44100
   force_https = true
-  auto_stop_machines = 'suspend'
+  # Scale to zero when idle; Fly auto-starts on the first request.
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = '15s'
+    timeout = '2s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/'
 
 [[vm]]
   size = 'shared-cpu-1x'
