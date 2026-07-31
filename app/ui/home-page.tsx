@@ -64,7 +64,7 @@ export function HomePage(handle: Handle<HomePageProps>) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h2>Working on something Shopify-shaped?</h2>
               <p>
-                Collaborations, teaching, or a second pair of eyes before app review —{' '}
+                Shoot me anything at{' '}
                 <a class="mail-link" href="mailto:chirag@adrop.in">
                   chirag@adrop.in
                 </a>
