@@ -1,6 +1,6 @@
 ---
 drop: 004
-status: draft
+status: published
 kind: Article
 shape: tutorial
 tags: [Admin API, Inventory, Remix]
@@ -19,8 +19,8 @@ If your app sells only what it stocks one-for-one, you don't need any of this.
 
 ## Before you start
 
-- **An embedded Shopify admin app** with the Admin GraphQL API working from a loader or action, and `write_products` + `write_inventory` scopes. → [Shopify: build an admin app]( link TK )
-- **Products with inventory tracked at a location.** Untracked variants have no quantity to read. → [Shopify: inventory in the Admin API]( link TK )
+- **An embedded Shopify admin app** with the Admin GraphQL API working from a loader or action, and `write_products` + `write_inventory` scopes. → [Shopify: build an admin app](https://shopify.dev/docs/apps/build/scaffold-app)
+- **Products with inventory tracked at a location.** Untracked variants have no quantity to read. → [Shopify: inventory in the Admin API](https://shopify.dev/docs/apps/build/orders-fulfillment/inventory-management-apps)
 
 ## What you're building
 
@@ -111,7 +111,7 @@ mutation ProductVariantsBulkUpdateComponents($productId: ID!, $variants: [Produc
 
 Read `userErrors` on every response. A 200 with a populated `userErrors` array is the normal way this mutation refuses you.
 
-![The variant's inventory section in Shopify admin, "Continue selling when out of stock" ticked](./004-inventory-policy/shot-1.png)
+<!-- SHOT PENDING — restore when captured: ![The variant's inventory section in Shopify admin, "Continue selling when out of stock" ticked](./004-inventory-policy/shot-1.png) -->
 <!-- SHOT 1 — CAPTURE: product variant page in admin, Inventory section, after a backfill run; "Continue selling when out of stock" checkbox ticked and the quantity visible -->
 
 ## Step 3 — Quantities need a second mutation
@@ -205,7 +205,7 @@ Variants updated: 0. Quantities set: 0. Already correct: 142. Failed: 0.
 
 Then go look at the thing that was broken: take a component whose stock is zero, confirm it's on `CONTINUE`, and open an assembled product that uses it on the storefront. It's buyable. Before the rule, it was silently unsellable and nothing anywhere said why.
 
-![The storefront product page for an assembled product whose component is at zero stock, Add to cart enabled](./004-inventory-policy/shot-2.png)
+<!-- SHOT PENDING — restore when captured: ![The storefront product page for an assembled product whose component is at zero stock, Add to cart enabled](./004-inventory-policy/shot-2.png) -->
 <!-- SHOT 2 — CAPTURE: storefront page for an assembled product built from a zero-stock CONTINUE component; Add to cart enabled, no "sold out" badge -->
 
 ## Gotchas
@@ -219,9 +219,9 @@ Then go look at the thing that was broken: take a component whose stock is zero,
 
 ## Docs
 
-- `productVariantsBulkUpdate` → [link TK]
-- `inventorySetQuantities` → [link TK]
-- `ProductVariantInventoryPolicy` → [link TK]
+- `productVariantsBulkUpdate` → https://shopify.dev/docs/api/admin-graphql/2025-04/mutations/productVariantsBulkUpdate
+- `inventorySetQuantities` → https://shopify.dev/docs/api/admin-graphql/2025-04/mutations/inventorySetQuantities
+- `ProductVariantInventoryPolicy` → https://shopify.dev/docs/api/admin-graphql/2025-04/enums/ProductVariantInventoryPolicy
 
 ## Implementation prompt
 
@@ -267,13 +267,3 @@ CONTINUE — calculateBuildableQuantity must ignore it entirely, and the assembl
 stay buyable. Tell me if either fails.
 ````
 
-## Shot list
-
-<!-- DELETE THIS SECTION BEFORE PASTING INTO BEEHIIV -->
-
-| # | Where | Must show |
-|---|---|---|
-| 1 | End of step 2 | Admin product variant page, Inventory section, after a backfill run: "Continue selling when out of stock" ticked, quantity visible. |
-| 2 | "Where you can see it worked" | Storefront page for an assembled product whose component is at 0 stock — Add to cart enabled, no sold-out badge. The point is that 0 didn't block it. |
-
-**Blocking publish:** three `[link TK]` doc URLs, and shots 1–2 need capturing.

@@ -1,6 +1,6 @@
 ---
 drop: 002
-status: draft
+status: published
 kind: Article
 shape: war-story
 tags: [App Bridge, Remix]
@@ -16,7 +16,7 @@ If you build embedded Shopify admin apps and you've shipped a `<Modal variant="m
 
 ## Before you start
 
-- **An embedded Shopify admin app** with App Bridge React working. → [Shopify: build an admin app]( link TK )
+- **An embedded Shopify admin app** with App Bridge React working. → [Shopify: build an admin app](https://shopify.dev/docs/apps/build/scaffold-app)
 
 ## The learning
 
@@ -98,10 +98,10 @@ export default function ProtoModalPage() {
 
 **Observable end state:** restart the dev server, hard-refresh admin, click *Open Modal* repeatedly. Roughly one in five opens gives you chrome with a spinner and no content, and a `postMessage` origin error in the console. *Open App Window* never does.
 
-![The failed modal: full admin chrome around an empty spinner, console open showing the origin error](./002-max-modal-postmessage-race/shot-1.png)
+<!-- SHOT PENDING — restore when captured: ![The failed modal: full admin chrome around an empty spinner, console open showing the origin error](./002-max-modal-postmessage-race/shot-1.png) -->
 <!-- SHOT 1 — CAPTURE: after a dev-server restart, click Open Modal until it hangs; devtools console open beside it so the spinner and the error are in one frame -->
 
-![The same route opened with s-app-window — content rendered, no spinner](./002-max-modal-postmessage-race/shot-2.png)
+<!-- SHOT PENDING — restore when captured: ![The same route opened with s-app-window — content rendered, no spinner](./002-max-modal-postmessage-race/shot-2.png) -->
 <!-- SHOT 2 — CAPTURE: same debug route, click Open App Window; content visible, close ✕ top right -->
 
 
@@ -148,9 +148,9 @@ Everything below cost me time *after* the migration looked done.
 ## Official docs
 
 <!-- VERIFY BEFORE PUBLISH — do not ship unverified links -->
-- App Bridge `Modal` — [link TK]
-- `s-app-window` — [link TK]
-- `BroadcastChannel` for modal/window communication — [link TK]
+- App Bridge `Modal` — https://shopify.dev/docs/api/app-bridge-library/react-components/modal
+- `s-app-window` — https://shopify.dev/docs/api/app-home/app-bridge-web-components/app-window
+- `BroadcastChannel` for modal/window communication — https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel
 
 The docs cover the happy path for both elements and cover it well. What they don't say is that one of them has a race, or which way to jump. That's this post.
 
@@ -224,16 +224,6 @@ postMessage origin error in the console. Saving in the child and closing it upda
 parent with no page refresh. Tell me if either fails.
 ````
 
-## Shot list
-
-<!-- DELETE THIS SECTION BEFORE PASTING INTO BEEHIIV -->
-
-| # | Where | Must show |
-|---|---|---|
-| 1 | Step 1, after the observable end state | The hung modal: admin chrome around an empty spinner, devtools console open in the same frame showing the origin error. |
-| 2 | Directly after shot 1 | The same debug route opened via *Open App Window* — content rendered, ✕ top right. The contrast with shot 1 is the point. |
-
-**Blocking publish:** the verbatim console error (see gap note below), three `[link TK]` doc URLs, and shots 1–2 need capturing.
 
 ---
 

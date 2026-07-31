@@ -1,6 +1,6 @@
 ---
 drop: 003
-status: draft
+status: published
 kind: Article
 shape: war-story
 tags: [GraphQL, codegen, Remix]
@@ -17,7 +17,7 @@ This is for you if that has happened and you assumed you were holding codegen wr
 
 ## Before you start
 
-- **An embedded Shopify app with `@shopify/api-codegen-preset` wired up** — a `.graphqlrc.ts` with `shopifyApiProject({ apiType: ApiType.Admin, ... })` and generated types in `app/types`. → [Shopify: generate types for GraphQL]( link TK )
+- **An embedded Shopify app with `@shopify/api-codegen-preset` wired up** — a `.graphqlrc.ts` with `shopifyApiProject({ apiType: ApiType.Admin, ... })` and generated types in `app/types`. → [Shopify: generate types for GraphQL](https://shopify.dev/docs/api/shopify-app-remix/latest/guide-graphql-types)
 
 ## The learning
 
@@ -153,8 +153,8 @@ Committing the generated types matters too — a CI job that regenerates them an
 
 ## Docs
 
-- graphql-codegen configuration → [link TK]
-- Shopify Admin API type generation → [link TK]
+- graphql-codegen configuration → https://the-guild.dev/graphql/codegen/docs/config-reference/codegen-config
+- Shopify Admin API type generation → https://shopify.dev/docs/api/shopify-app-remix/latest/guide-graphql-types
 
 ## Implementation prompt
 
@@ -188,10 +188,3 @@ Acceptance check: `npx graphql-codegen --config .graphqlrc.ts` exits 0, and afte
 any query's selection set, re-running it produces a diff in app/types. Tell me if either fails.
 ````
 
-## Shot list
-
-<!-- DELETE THIS SECTION BEFORE PASTING INTO BEEHIIV -->
-
-**No screenshots needed.** Every artifact here is terminal output and belongs in a code fence.
-
-**Blocking publish:** two `[link TK]` doc URLs.

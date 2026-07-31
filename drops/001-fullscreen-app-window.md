@@ -1,6 +1,6 @@
 ---
 drop: 001
-status: draft
+status: published
 kind: Article
 shape: tutorial
 tags: [App Bridge, Remix, Polaris]
@@ -21,8 +21,8 @@ If your editing screen fits comfortably in a Polaris `Card`, you don't need any 
 
 ## Before you start
 
-- **An embedded Shopify admin app** with App Bridge React working — `useAppBridge` returns on at least one route. → [Shopify: build an admin app]( link TK )
-- **Polaris installed**, with `polarisStyles` wired into your app's `links()`. You'll need it again in step 3, and step 3 is where people trip. → [Polaris: getting started]( link TK )
+- **An embedded Shopify admin app** with App Bridge React working — `useAppBridge` returns on at least one route. → [Shopify: build an admin app](https://shopify.dev/docs/apps/build/scaffold-app)
+- **Polaris installed**, with `polarisStyles` wired into your app's `links()`. You'll need it again in step 3, and step 3 is where people trip. → [Polaris: getting started](https://polaris.shopify.com/getting-started)
 
 ## What you're building
 
@@ -71,7 +71,7 @@ Two things bite here, both worth knowing before you start rather than after:
 
 **The child route needs its own Polaris CSS.** Make sure `polarisStyles` is in that route's `links()`, or wrap it in `<AppProvider>`. Miss this and every Polaris component renders unstyled, and you will spend ten minutes convinced you broke the app.
 
-![The fullscreen window open over the admin, with Shopify chrome and the close ✕ at top right](./001-fullscreen-app-window/shot-1.png)
+<!-- SHOT PENDING — restore when captured: ![The fullscreen window open over the admin, with Shopify chrome and the close ✕ at top right](./001-fullscreen-app-window/shot-1.png) -->
 <!-- SHOT 1 — CAPTURE: after clicking your open button; full admin viewport; window chrome + ✕ visible -->
 
 ## Step 4 — Know when it closed
@@ -135,15 +135,15 @@ This is the part the docs won't tell you. Everything here cost me time *after* t
 - **Escape may close the window out from under you.** If a nested overlay needs Escape for itself, `stopPropagation()`.
 - **Read state from the store, not from a closure.** Close handlers can fire with a cached callback and act on stale values. Reach for `useStore.getState()` inside the handler.
 
-![An unstyled child route — what a missing polarisStyles looks like, so you recognise it instantly](./001-fullscreen-app-window/shot-2.png)
+<!-- SHOT PENDING — restore when captured: ![An unstyled child route — what a missing polarisStyles looks like, so you recognise it instantly](./001-fullscreen-app-window/shot-2.png) -->
 <!-- SHOT 2 — CAPTURE: child route with polarisStyles removed from links(); shows the unstyled failure mode from step 3 -->
 
 ## Docs
 
 <!-- VERIFY BEFORE PUBLISH — do not ship a guessed URL -->
-- `s-app-window` — [link TK]
-- App Bridge React — [link TK]
-- `BroadcastChannel` (MDN) — [link TK]
+- `s-app-window` — https://shopify.dev/docs/api/app-home/app-bridge-web-components/app-window
+- App Bridge React — https://shopify.dev/docs/api/app-bridge-library
+- `BroadcastChannel` (MDN) — https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel
 
 The docs cover both elements' happy paths and cover them well. Everything in Gotchas is what's left over.
 
@@ -210,13 +210,3 @@ my route and a ✕ at top right. Saving in the child and closing it updates the 
 list with no page refresh. Tell me if either fails.
 ````
 
-## Shot list
-
-<!-- DELETE THIS SECTION BEFORE PASTING INTO BEEHIIV -->
-
-| # | Where | Must show |
-|---|---|---|
-| 1 | End of step 3 | Fullscreen window open over admin. Full viewport, admin chrome visible, ✕ top right. |
-| 2 | End of Gotchas | A child route rendering unstyled (pull `polarisStyles` out of `links()` to stage it). The reader should recognise this on sight. |
-
-**Blocking publish:** three `[link TK]` doc URLs need verifying. Shots 1–2 need capturing.
