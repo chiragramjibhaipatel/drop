@@ -65,8 +65,8 @@ export function HomePage(handle: Handle<HomePageProps>) {
               <h2>Working on something Shopify-shaped?</h2>
               <p>
                 Collaborations, teaching, or a second pair of eyes before app review —{' '}
-                <a class="mail-link" href="mailto:hello@chirag.dev">
-                  hello@chirag.dev
+                <a class="mail-link" href="mailto:chirag@adrop.in">
+                  chirag@adrop.in
                 </a>
                 .
               </p>
