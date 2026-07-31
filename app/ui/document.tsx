@@ -33,7 +33,14 @@ export function Document(handle: Handle<DocumentProps>) {
           {gaId ? <script src="/ga.js"></script> : null}
         </head>
         <body>
-          <div class="page">{children}</div>
+          <div class="page">
+            <p class="wip">
+              <span class="wip__tag">Work in progress</span>
+              This site is being built in public — expect rough edges, missing screenshots and
+              drops that change under you.
+            </p>
+            {children}
+          </div>
           <script type="module" src={routes.assets.href({ path: 'app/assets/entry.ts' })}></script>
         </body>
       </html>

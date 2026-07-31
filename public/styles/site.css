@@ -28,6 +28,28 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   outline-offset: 2px;
 }
 
+/* Site-wide work-in-progress notice, first thing inside the sheet.
+   ponytail: hardcoded copy, not a prop — one banner, one message. Give it a
+   prop when a second page needs to say something different. */
+.wip {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin: 0;
+  padding: var(--space-3) var(--gutter-page);
+  background: var(--accent-wash-soft);
+  border-bottom: 1px solid var(--border-hairline-soft);
+  font-size: var(--type-kicker-size);
+  color: var(--text-caption);
+}
+.wip__tag {
+  font-family: var(--font-mono);
+  letter-spacing: var(--type-kicker-ls);
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+
 /* ---- Section scaffolding ---- */
 
 .section { padding: 40px var(--gutter-page) 48px; }
