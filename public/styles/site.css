@@ -21,7 +21,8 @@
   box-shadow: var(--shadow-sheet);
 }
 
-html { background: #232327; }
+html { background: #232327; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 a:focus-visible, button:focus-visible, input:focus-visible {
   outline: 2px solid var(--accent);
@@ -48,6 +49,12 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   letter-spacing: var(--type-kicker-ls);
   text-transform: uppercase;
   color: var(--accent-hi);
+  font-weight: 600;
+  padding: 3px var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-wash);
+  white-space: nowrap;
 }
 
 /* ---- Section scaffolding ---- */
@@ -88,39 +95,61 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 .section-head span { font-size: var(--type-meta-size); color: var(--soft); }
 
-/* ---- On the bench ---- */
+/* ---- Fold one: the latest drop, alone ---- */
 
-.bench-grid {
+/* ponytail: the WIP banner is the only thing above fold one, so its height is
+   subtracted by a hand-tuned constant rather than measured in JS. Retune the
+   two values if the banner copy changes length. */
+:root { --wip-h: 45px; }
+
+.fold-latest {
+  min-height: calc(100svh - var(--wip-h));
+  /* Two rows: the drop takes all the slack and centres in it, the cue sits on
+     the fold line. An auto top margin here would eat the centring instead. */
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: var(--gap-card-grid);
+  grid-template-rows: 1fr auto;
+  padding: var(--space-8) var(--gutter-page);
 }
-.bench-card {
-  position: relative;
-  background: var(--surface-card);
-  border-radius: var(--radius-md);
-  padding: var(--space-4) 58px var(--space-4) var(--space-5);
+.latest { align-self: center; display: flex; flex-direction: column; gap: var(--space-5); }
+.latest__title {
+  font-family: var(--font-display);
+  font-weight: var(--type-hero-weight);
+  font-size: clamp(30px, 5.2vw, 60px);
+  line-height: var(--type-hero-lh);
+  letter-spacing: var(--type-hero-ls);
+  margin: 0;
+  max-width: 18ch;
+}
+.latest__meta {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  font-size: var(--type-meta-size);
+  color: var(--soft);
 }
-.bench-card__label {
-  font-size: var(--type-tag-size);
-  letter-spacing: var(--type-tag-ls);
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.bench-card__body {
-  font-size: var(--type-card-size);
-  line-height: var(--type-card-lh);
-  color: var(--text-body);
-}
+.latest__meta span + span { padding-left: var(--space-4); background: var(--hairline-fade-soft) no-repeat left / 1px 100%; }
 
-.horn-btn { position: absolute; top: var(--space-3); right: var(--space-3); cursor: pointer; }
-.horn-btn:hover { opacity: 0.85; }
-.horn-wave path { transform-origin: right center; animation: drops-wave 0.7s ease-out infinite; }
-.horn-wave path:nth-child(2) { animation-delay: 0.14s; }
-.horn-wave path:nth-child(3) { animation-delay: 0.28s; }
+.scroll-cue {
+  justify-self: start;
+  align-self: end;
+  padding-top: var(--space-8);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-ui-size);
+  font-weight: var(--type-ui-weight);
+  letter-spacing: var(--type-kicker-ls);
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+.scroll-cue span { animation: drops-nudge 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .scroll-cue span { animation: none; } }
+
+/* ---- Fold two: the whole log, and nothing else on screen ---- */
+
+/* No banner to subtract here — by the time this fold is in view it has scrolled
+   off. Taller than the viewport once there are enough drops; that just scrolls. */
+.fold-log { min-height: 100svh; }
 
 /* ---- Controls: sort + filter chips ---- */
 
@@ -163,6 +192,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   color: var(--accent-hi);
   background: var(--accent-wash);
 }
+/* Upcoming is a state, not a topic — set apart from the tag chips beside it. */
+.chip--upcoming { border-style: dashed; margin-right: var(--space-2); }
 .sort-btn:hover, .chip:hover { border-color: var(--accent); }
 
 /* ---- The log ---- */
@@ -194,12 +225,26 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 .log-empty { padding: var(--space-6) 0; font-size: 13px; color: var(--soft); }
 
+/* Upcoming rows are listed, not linked — dimmed, with a dashed left tick. */
+.log-row--upcoming { color: var(--muted); padding-left: var(--space-4); position: relative; }
+.log-row--upcoming::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 18px;
+  border-left: 1px dashed var(--accent);
+}
+.log-row--upcoming .log-row__len { color: var(--accent); }
+
 /* ---- Hero ---- */
 
 .split { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: var(--gap-hero); align-items: center; }
 .hero { padding: var(--space-8) var(--gutter-page) 64px; }
+/* Fold three: the hero holds the screen on its own, so the footer starts on the next one. */
+.fold-hero { min-height: 100svh; }
 .hero__stack { display: flex; flex-direction: column; gap: var(--gap-stack); }
-.hero h1 {
+.hero__title {
   font-family: var(--font-display);
   font-weight: var(--type-hero-weight);
   font-size: var(--type-hero-size);
@@ -251,7 +296,8 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 /* ---- Footer ---- */
 
-.footer { padding: var(--space-7) var(--gutter-page) 96px; }
+/* Fold four: contact holds its own screen, with the hero closing the page below it. */
+.footer { padding: var(--space-7) var(--gutter-page) 96px; min-height: 100svh; display: grid; align-content: center; }
 .footer h2 {
   font-family: var(--font-display);
   font-weight: 300;
@@ -421,10 +467,12 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 /* ---- Responsive ---- */
 
 @media (max-width: 720px) {
+  :root { --wip-h: 78px; }  /* the banner wraps to two lines here */
   .split { grid-template-columns: 1fr; gap: 32px; }
-  .bench-grid { grid-template-columns: 1fr; }
-  .section, .section--tight, .hero, .footer, .article { padding-left: var(--space-6); padding-right: var(--space-6); }
-  .hero h1 { font-size: 36px; }
+  .section, .section--tight, .hero, .footer, .article, .fold-latest { padding-left: var(--space-6); padding-right: var(--space-6); }
+  .hero__title { font-size: 36px; }
+  .latest__title { max-width: none; }
   .log-row { grid-template-columns: 64px 1fr; gap: var(--space-3); }
+  /* The dashed tick and dimmed text carry "upcoming" once the meta columns go. */
   .log-row__tag, .log-row__len { display: none; }
 }

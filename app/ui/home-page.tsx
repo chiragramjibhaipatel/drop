@@ -1,7 +1,6 @@
 import type { Handle } from 'remix/ui'
 
 import type { Drop } from '../../content/drops.ts'
-import { Bench } from './bench.tsx'
 import { Document } from './document.tsx'
 import { Log } from './log.tsx'
 import { ThemeWidget } from './theme-widget.tsx'
@@ -9,6 +8,7 @@ import { ThemeWidget } from './theme-widget.tsx'
 interface HomePageProps {
   drops: Drop[]
   tags: string[]
+  preview: boolean
 }
 
 const TITLE = 'Chirag — Full-stack Shopify development, documented in public'
@@ -17,49 +17,51 @@ const DESCRIPTION =
 
 export function HomePage(handle: Handle<HomePageProps>) {
   return () => {
-    const { drops, tags } = handle.props
-    const latest = drops[0]
+    const { drops, tags, preview } = handle.props
+    // The first fold is the latest *published* drop — never a draft, even in dev.
+    const latest = drops.find((drop) => !drop.upcoming)
 
     return (
       <Document title={TITLE} description={DESCRIPTION}>
-        <section class="section--tight">
-          <div class="kicker">On the bench right now</div>
-          <Bench />
+        <section class="fold-latest">
+          {latest ? (
+            <div class="latest">
+              <div class="kicker">Latest drop</div>
+              <h1 class="latest__title">
+                <a href={latest.href}>{latest.title}</a>
+              </h1>
+              <div class="latest__meta">
+                <span>{latest.kind}</span>
+                <span>{latest.written}</span>
+                <span>{latest.readingTime}</span>
+              </div>
+              <div class="hero__actions">
+                <a class="btn btn--primary" href={latest.href}>
+                  Read it
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div class="latest">
+              <div class="kicker">Latest drop</div>
+              <h1 class="latest__title">Nothing published yet — the first drop is on its way.</h1>
+            </div>
+          )}
+
+          <a class="scroll-cue" href="#the-log">
+            All drops <span aria-hidden="true">↓</span>
+          </a>
         </section>
 
-        <section class="section">
+        <section class="section rule-top fold-log" id="the-log">
           <div class="section-head">
             <h2 class="h2">The log</h2>
             <span>tutorials, notes and one-minute builds — from real work, client left out</span>
           </div>
-          <Log drops={drops} tags={tags} />
+          <Log drops={drops} tags={tags} preview={preview} />
         </section>
 
-        <header class="split hero rule-top">
-          <div class="hero__stack">
-            <div class="kicker">Shopify · Remix · Full-stack</div>
-            <h1>Full-stack Shopify development, documented in public.</h1>
-            <p>
-              I'm Chirag. I build Shopify apps, checkout extensions and Remix storefronts — and
-              publish what production teaches me as tutorials, one-minute videos and working notes.
-            </p>
-            <div class="hero__actions">
-              {latest ? (
-                <a class="btn btn--primary" href={latest.href}>
-                  Read the latest tutorial
-                </a>
-              ) : null}
-              <a class="btn btn--ghost" href="#the-log">
-                Watch a 60-second build →
-              </a>
-            </div>
-          </div>
-          <div class="placeholder" style={{ height: '380px' }}>
-            <span>portrait — dark background works best</span>
-          </div>
-        </header>
-
-        <footer class="footer rule-top">
+        <footer class="footer">
           <div class="split">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h2>Working on something Shopify-shaped?</h2>
@@ -81,6 +83,20 @@ export function HomePage(handle: Handle<HomePageProps>) {
             </form>
           </div>
         </footer>
+
+        <section class="split hero fold-hero" id="about">
+          <div class="hero__stack">
+            <div class="kicker">Shopify · Remix · Full-stack</div>
+            <h2 class="hero__title">Full-stack Shopify development, documented in public.</h2>
+            <p>
+              I'm Chirag. I build Shopify apps, checkout extensions and Remix storefronts — and
+              publish what production teaches me as tutorials, one-minute videos and working notes.
+            </p>
+          </div>
+          <div class="placeholder" style={{ height: '380px' }}>
+            <span>portrait — dark background works best</span>
+          </div>
+        </section>
 
         <ThemeWidget />
       </Document>

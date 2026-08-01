@@ -29,8 +29,11 @@ export default createController(routes, {
     },
 
     async home(context) {
-      const drops = await listDrops({ includeDrafts })
-      return context.render(<HomePage drops={drops} tags={collectTags(drops)} />)
+      // The log always lists unpublished drops as "upcoming"; only dev links them.
+      const drops = await listDrops({ includeDrafts: true })
+      return context.render(
+        <HomePage drops={drops} tags={collectTags(drops)} preview={includeDrafts} />,
+      )
     },
 
     async drop(context) {

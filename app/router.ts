@@ -14,7 +14,13 @@ declare module 'remix/router' {
 }
 
 export const router = createRouter<AppContext>({
-  middleware: [staticFiles('./public', { index: false }), render()],
+  middleware: [
+    // `no-cache` still serves 304s off the ETag — it only stops the browser
+    // guessing that an unversioned site.css is fresh, which it does for minutes
+    // after every edit.
+    staticFiles('./public', { index: false, cacheControl: 'no-cache' }),
+    render(),
+  ],
 })
 
 router.map(routes, controller)

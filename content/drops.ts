@@ -26,6 +26,8 @@ export type Drop = {
   kind: string
   tags: string[]
   status: DropStatus
+  /** Anything not yet published — the log lists these above what's shipped. */
+  upcoming: boolean
   written: string
   readingTime: string
   href: string
@@ -55,6 +57,7 @@ function parse(
   }
 
   const minutes = Math.max(1, Math.round(countWords(content) / WORDS_PER_MINUTE))
+  const status: DropStatus = data.status ?? 'draft'
 
   return {
     body: content,
@@ -65,7 +68,8 @@ function parse(
       title,
       kind: data.kind ?? 'Article',
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-      status: data.status ?? 'draft',
+      status,
+      upcoming: status !== 'published',
       written: toIsoDate(data.written),
       readingTime: `${minutes} min`,
       href: `/drops/${slug}`,
@@ -79,7 +83,11 @@ async function readDrop(slug: string) {
 }
 
 export interface ListOptions {
-  /** Drafts are visible while writing, never in production. */
+  /**
+   * For `getDrop`: drafts are readable while writing, never in production.
+   * For `listDrops`: unpublished drops are listed as "upcoming" — the homepage
+   * passes true so readers can see what's coming, without being able to open it.
+   */
   includeDrafts?: boolean
 }
 
@@ -88,10 +96,22 @@ export async function listDrops({ includeDrafts = false }: ListOptions = {}): Pr
   const entries = await fs.readdir(DROPS_DIR)
   const slugs = entries.filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3))
 
-  const drops = await Promise.all(slugs.map(async (slug) => (await readDrop(slug)).drop))
+  const drops = await Promise.all(
+    slugs.map(async (slug) => {
+      try {
+        return (await readDrop(slug)).drop
+      } catch (error) {
+        // Unpublished drops now reach production listings, so a half-written
+        // one must not take the whole homepage down with it.
+        console.warn(`Skipping ${slug}.md — ${(error as Error).message}`)
+        return undefined
+      }
+    }),
+  )
 
   return drops
-    .filter((drop) => drop.status === 'published' || includeDrafts)
+    .filter((drop) => drop !== undefined)
+    .filter((drop) => !drop.upcoming || includeDrafts)
     .sort((a, b) => b.number - a.number)
 }
 

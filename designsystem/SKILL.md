@@ -1,6 +1,6 @@
 ---
 name: drops-design
-description: Use this skill to generate well-branded interfaces and assets for Drops — Chirag's personal-site design language (quiet dark-first publication style, Sora thin + Manrope, 6 token themes, outlined buttons, fading hairlines, the honk horn) — either for production or throwaway prototypes/mocks.
+description: Use this skill to generate well-branded interfaces and assets for Drops — Chirag's personal-site design language (quiet dark-first publication style, Sora thin + Manrope, 6 token themes, outlined buttons, fading hairlines, one-article first fold) — either for production or throwaway prototypes/mocks.
 user-invocable: true
 ---
 
