@@ -17,7 +17,7 @@ This is a follow-along. By the end you'll have a fullscreen window opening over 
 
 If your editing screen fits comfortably in a Polaris `Card`, you don't need any of this.
 
-> **Why not `<Modal variant="max">`?** It has a race condition that can leave you with a spinner that never resolves. I moved off it and wrote that up separately — [Drop 002: the max-modal postMessage race](./002-max-modal-postmessage-race.md). Start here instead.
+> **Why not `<Modal variant="max">`?** It has a race condition that can leave you with a spinner that never resolves. I moved off it and wrote that up separately — [Drop 002: the max-modal postMessage race](/drops/002-max-modal-postmessage-race). Start here instead.
 
 ## Before you start
 
