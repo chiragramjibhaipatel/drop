@@ -1,7 +1,7 @@
 import type { Handle, RemixNode } from 'remix/ui'
 
 import { routes } from '../routes.ts'
-import { DEFAULT_MODE, DEFAULT_THEME } from './theme.ts'
+import { DEFAULT_MODE, DEFAULT_THEME, PALETTES, THEME_STORAGE_KEY } from './theme.ts'
 
 export interface DocumentProps {
   children?: RemixNode
@@ -13,18 +13,24 @@ export interface DocumentProps {
 // Unset in dev/test, so nothing is tracked there.
 const gaId = process.env.GA_MEASUREMENT_ID
 
+// Applies the saved palette before first paint, so a reader who picked Warm
+// Paper never sees a frame of Nocturne on the way in. Must stay inline and in
+// <head>: an external file is one more round trip before the page can paint.
+const themeIds = { dark: PALETTES.dark.map((p) => p.id), light: PALETTES.light.map((p) => p.id) }
+const themeScript = `try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}));var m=s.mode==="light"?"light":"dark";var ids=${JSON.stringify(themeIds)}[m];var i=Number.isInteger(s.index)?Math.min(s.index,ids.length-1):0;var d=document.documentElement;d.dataset.mode=m;d.dataset.theme=ids[i];}catch(e){}`
+
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
     const { children, title, description } = handle.props
 
     return (
-      // The saved theme is applied by the widget on hydration. Server-rendering
-      // the default means a first paint in Nocturne dark for readers who chose
-      // otherwise — see the note in theme.ts.
+      // The server renders the default palette; themeScript below overwrites it
+      // from localStorage before the first paint.
       <html lang="en" data-theme={DEFAULT_THEME} data-mode={DEFAULT_MODE}>
         <head>
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <script innerHTML={themeScript}></script>
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
           <link rel="stylesheet" href="/styles/site.css" />
           <title>{title}</title>

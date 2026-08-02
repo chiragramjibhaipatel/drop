@@ -62,8 +62,10 @@ export const ThemeWidget = clientEntry(
                     title={palette.name}
                     aria-label={palette.name}
                     aria-pressed={i === index}
+                    // backgroundImage, not the `background` shorthand — the
+                    // shorthand resets the background-clip that .swatch sets.
                     style={{
-                      background: `linear-gradient(135deg, ${palette.bg} 50%, ${palette.accent} 50%)`,
+                      backgroundImage: `linear-gradient(135deg, ${palette.bg} 50%, ${palette.accent} 50%)`,
                     }}
                     mix={on('click', () => {
                       index = i

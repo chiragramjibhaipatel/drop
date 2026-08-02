@@ -1,10 +1,9 @@
 // The six palettes, matching public/styles/tokens/colors.css. Switching is a
 // `data-theme` attribute on <html>; no colour values are set from JavaScript.
 //
-// ponytail: the server renders DEFAULT_THEME, so a reader who picked Warm Paper
-// sees one frame of Nocturne before hydration. Fixing it properly means a
-// blocking inline script in <head> reading localStorage. Add that if the flash
-// annoys anyone.
+// The server renders DEFAULT_THEME and an inline script in <head> (see
+// document.tsx) restores the saved choice before first paint, so there is no
+// flash of Nocturne for a reader who picked Warm Paper.
 
 export interface Palette {
   id: string

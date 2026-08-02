@@ -369,7 +369,10 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   color: var(--soft);
 }
 .swatches { display: flex; gap: var(--space-2); }
-.swatch { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; padding: 0; border: 2px solid color-mix(in srgb, var(--text) 20%, transparent); }
+/* background-clip keeps the gradient inside the ring. Without it the gradient
+   paints under a translucent border, tiled to the padding box, and the seam
+   reads as square corners on the unselected swatches. */
+.swatch { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; padding: 0; border: 2px solid color-mix(in srgb, var(--text) 20%, transparent); background-clip: padding-box; }
 .swatch[aria-pressed="true"] { border-color: var(--accent); }
 .pill {
   padding: 10px var(--space-4);
