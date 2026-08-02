@@ -1,6 +1,7 @@
 import type { Handle, RemixNode } from 'remix/ui'
 
 import { routes } from '../routes.ts'
+import { styleSheets } from '../styles.ts'
 import { DEFAULT_MODE, DEFAULT_THEME, PALETTES, THEME_STORAGE_KEY } from './theme.ts'
 
 export interface DocumentProps {
@@ -32,7 +33,9 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <script innerHTML={themeScript}></script>
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-          <link rel="stylesheet" href="/styles/site.css" />
+          {styleSheets.map((href) => (
+            <link key={href} rel="stylesheet" href={href} />
+          ))}
           <title>{title}</title>
           {description ? <meta name="description" content={description} /> : null}
           {gaId ? <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script> : null}
