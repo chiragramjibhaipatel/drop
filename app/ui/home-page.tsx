@@ -3,12 +3,14 @@ import type { Handle } from 'remix/ui'
 import type { Drop } from '../../content/drops.ts'
 import { Document } from './document.tsx'
 import { Log } from './log.tsx'
+import type { ThemeChoice } from './theme.ts'
 import { ThemeWidget } from './theme-widget.tsx'
 
 interface HomePageProps {
   drops: Drop[]
   tags: string[]
   preview: boolean
+  theme: ThemeChoice
 }
 
 const TITLE = 'Chirag — Full-stack Shopify development, documented in public'
@@ -17,12 +19,12 @@ const DESCRIPTION =
 
 export function HomePage(handle: Handle<HomePageProps>) {
   return () => {
-    const { drops, tags, preview } = handle.props
+    const { drops, tags, preview, theme } = handle.props
     // The first fold is the latest *published* drop — never a draft, even in dev.
     const latest = drops.find((drop) => !drop.upcoming)
 
     return (
-      <Document title={TITLE} description={DESCRIPTION}>
+      <Document title={TITLE} description={DESCRIPTION} theme={theme}>
         <section class="fold-latest">
           {latest ? (
             <div class="latest">
@@ -106,7 +108,7 @@ export function HomePage(handle: Handle<HomePageProps>) {
           </div>
         </section>
 
-        <ThemeWidget />
+        <ThemeWidget theme={theme} />
       </Document>
     )
   }

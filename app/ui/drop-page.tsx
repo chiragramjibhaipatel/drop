@@ -2,6 +2,7 @@ import type { Handle } from 'remix/ui'
 
 import type { Drop, DropPage as DropPageData } from '../../content/drops.ts'
 import { Document } from './document.tsx'
+import type { ThemeChoice } from './theme.ts'
 import { ThemeWidget } from './theme-widget.tsx'
 
 interface DropPageProps {
@@ -9,14 +10,15 @@ interface DropPageProps {
   /** Absent at the ends of the log — there is no wrap-around. */
   newer?: Drop
   older?: Drop
+  theme: ThemeChoice
 }
 
 export function DropPage(handle: Handle<DropPageProps>) {
   return () => {
-    const { drop, newer, older } = handle.props
+    const { drop, newer, older, theme } = handle.props
 
     return (
-      <Document title={`${drop.title} — Chirag`}>
+      <Document title={`${drop.title} — Chirag`} theme={theme}>
         {/* Reading progress. Styled only where scroll timelines exist, so
             elsewhere it is an empty div that paints nothing. */}
         <div class="read-progress" aria-hidden="true" />
@@ -81,7 +83,7 @@ export function DropPage(handle: Handle<DropPageProps>) {
           ) : null}
         </article>
 
-        <ThemeWidget />
+        <ThemeWidget theme={theme} />
       </Document>
     )
   }

@@ -1,8 +1,11 @@
-import { Document } from './document.tsx'
+import type { Handle } from 'remix/ui'
 
-export function NotFoundPage() {
+import { Document } from './document.tsx'
+import type { ThemeChoice } from './theme.ts'
+
+export function NotFoundPage(handle: Handle<{ theme: ThemeChoice }>) {
   return () => (
-    <Document title="Not found — Chirag">
+    <Document title="Not found — Chirag" theme={handle.props.theme}>
       <section class="section" style={{ paddingTop: '96px', paddingBottom: '96px' }}>
         <div class="kicker">404</div>
         <h2 class="h2">Nothing filed under this yet.</h2>

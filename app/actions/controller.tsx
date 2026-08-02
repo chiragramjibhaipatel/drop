@@ -9,6 +9,7 @@ import { routes } from '../routes.ts'
 import { DropPage } from '../ui/drop-page.tsx'
 import { HomePage } from '../ui/home-page.tsx'
 import { NotFoundPage } from '../ui/not-found-page.tsx'
+import { readThemeCookie } from '../ui/theme.ts'
 
 // Drafts are readable while writing and invisible in production, so the site
 // is never empty locally just because nothing has shipped yet.
@@ -32,19 +33,25 @@ export default createController(routes, {
       // The log always lists unpublished drops as "upcoming"; only dev links them.
       const drops = await listDrops({ includeDrafts: true })
       return context.render(
-        <HomePage drops={drops} tags={collectTags(drops)} preview={includeDrafts} />,
+        <HomePage
+          drops={drops}
+          tags={collectTags(drops)}
+          preview={includeDrafts}
+          theme={readThemeCookie(context.request.headers.get('Cookie'))}
+        />,
       )
     },
 
     async drop(context) {
+      const theme = readThemeCookie(context.request.headers.get('Cookie'))
       const drop = await getDrop(context.params.slug, { includeDrafts })
       if (!drop) {
-        return context.render(<NotFoundPage />, { status: 404 })
+        return context.render(<NotFoundPage theme={theme} />, { status: 404 })
       }
       // Same visibility rule as the page itself, so prev/next can never point
       // at a drop this reader is not allowed to open.
       const { newer, older } = findNeighbours(await listDrops({ includeDrafts }), drop.slug)
-      return context.render(<DropPage drop={drop} newer={newer} older={older} />)
+      return context.render(<DropPage drop={drop} newer={newer} older={older} theme={theme} />)
     },
 
     async shot({ params }) {

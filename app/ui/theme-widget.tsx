@@ -1,49 +1,30 @@
 import { clientEntry, on, type Handle } from 'remix/ui'
 
-import { DEFAULT_MODE, PALETTES, THEME_STORAGE_KEY } from './theme.ts'
+import { type Mode, PALETTES, THEME_COOKIE, type ThemeChoice } from './theme.ts'
 
-type Mode = 'dark' | 'light'
+// `type`, not `interface` — client entry props must be assignable to Remix's
+// SerializableProps index signature, which interfaces don't get.
+type ThemeWidgetProps = {
+  /** The server already rendered this palette, so there is nothing to restore. */
+  theme: ThemeChoice
+}
 
 /** Floating palette picker. Sets `data-theme` / `data-mode` on <html>. */
 export const ThemeWidget = clientEntry(
   import.meta.url,
-  function ThemeWidget(handle: Handle) {
-    let mode: Mode = DEFAULT_MODE
-    let index = 0
+  function ThemeWidget(handle: Handle<ThemeWidgetProps>) {
+    let mode: Mode = handle.props.theme.mode
+    let index = handle.props.theme.index
     let open = false
-
-    // Restore the saved choice as soon as we hydrate.
-    handle.queueTask(() => {
-      const saved = read()
-      if (!saved) return
-      mode = saved.mode
-      index = saved.index
-      apply()
-      handle.update()
-    })
-
-    function read(): { mode: Mode; index: number } | undefined {
-      try {
-        const raw = localStorage.getItem(THEME_STORAGE_KEY)
-        if (!raw) return undefined
-        const parsed = JSON.parse(raw)
-        const savedMode: Mode = parsed.mode === 'light' ? 'light' : 'dark'
-        const savedIndex = Number.isInteger(parsed.index) ? parsed.index : 0
-        return { mode: savedMode, index: Math.min(savedIndex, PALETTES[savedMode].length - 1) }
-      } catch {
-        return undefined
-      }
-    }
 
     function apply() {
       const palette = PALETTES[mode][index] ?? PALETTES[mode][0]
       document.documentElement.dataset.theme = palette.id
       document.documentElement.dataset.mode = mode
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ mode, index }))
-      } catch {
-        // A reader with storage disabled just loses the preference between visits.
-      }
+      // A cookie, not localStorage: the server reads this on the next render,
+      // which is what stops the palette snapping back on navigation. Not
+      // HttpOnly by design — this line is the only writer.
+      document.cookie = `${THEME_COOKIE}=${palette.id};path=/;max-age=31536000;samesite=lax`
     }
 
     return () => {
