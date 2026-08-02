@@ -3,7 +3,7 @@ import * as path from 'node:path'
 
 import { createController } from 'remix/router'
 
-import { collectTags, getDrop, listDrops } from '../../content/drops.ts'
+import { collectTags, findNeighbours, getDrop, listDrops } from '../../content/drops.ts'
 import { assetServer } from '../assets.ts'
 import { routes } from '../routes.ts'
 import { DropPage } from '../ui/drop-page.tsx'
@@ -41,7 +41,10 @@ export default createController(routes, {
       if (!drop) {
         return context.render(<NotFoundPage />, { status: 404 })
       }
-      return context.render(<DropPage drop={drop} />)
+      // Same visibility rule as the page itself, so prev/next can never point
+      // at a drop this reader is not allowed to open.
+      const { newer, older } = findNeighbours(await listDrops({ includeDrafts }), drop.slug)
+      return context.render(<DropPage drop={drop} newer={newer} older={older} />)
     },
 
     async shot({ params }) {

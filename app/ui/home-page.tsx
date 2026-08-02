@@ -48,7 +48,11 @@ export function HomePage(handle: Handle<HomePageProps>) {
             </div>
           )}
 
-          <a class="scroll-cue" href="#the-log">
+          {/* rmx-document opts out of client-side navigation. Without it the
+              runtime intercepts even a same-page hash link, reloads the frame
+              (which resets <html>'s data-theme) and scrolls to the top instead
+              of to the anchor. See @remix-run/ui runtime/navigation.js. */}
+          <a class="scroll-cue" href="#the-log" rmx-document>
             All drops <span aria-hidden="true">↓</span>
           </a>
         </section>
@@ -59,9 +63,13 @@ export function HomePage(handle: Handle<HomePageProps>) {
             <span>tutorials, notes and one-minute builds — from real work, client left out</span>
           </div>
           <Log drops={drops} tags={tags} preview={preview} />
+
+          <a class="scroll-cue scroll-cue--log" href="#subscribe" rmx-document>
+            Subscribe <span aria-hidden="true">↓</span>
+          </a>
         </section>
 
-        <footer class="footer">
+        <footer class="footer" id="subscribe">
           <div class="split">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h2>Working on something Shopify-shaped?</h2>

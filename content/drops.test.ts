@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { collectTags, getDrop, listDrops } from './drops.ts'
+import { collectTags, findNeighbours, getDrop, listDrops } from './drops.ts'
 
 test('drafts are hidden by default and visible on request', async () => {
   const published = await listDrops()
@@ -56,6 +56,33 @@ test('code fences are highlighted, not left as plain text', async () => {
   assert.match(drop.html, /<pre[^>]*class="[^"]*shiki/, 'shiki wraps code in a styled <pre>')
   assert.match(drop.html, /--shiki-dark/, 'both colour themes are emitted for the mode toggle')
   assert.doesNotMatch(drop.html, /^<h1/m, 'the title is rendered by the page, not the body')
+})
+
+test('prev/next walks the log and stops at both ends', async () => {
+  const drops = await listDrops({ includeDrafts: true })
+  assert.ok(drops.length >= 2, 'needs two drops to have a neighbour at all')
+
+  const newest = findNeighbours(drops, drops[0].slug)
+  assert.equal(newest.newer, undefined, 'nothing is newer than the newest — no wrap-around')
+  assert.equal(newest.older?.slug, drops[1].slug)
+
+  const oldest = findNeighbours(drops, drops[drops.length - 1].slug)
+  assert.equal(oldest.older, undefined, 'nothing is older than the oldest — no wrap-around')
+  assert.equal(oldest.newer?.slug, drops[drops.length - 2].slug)
+
+  assert.deepEqual(findNeighbours(drops, 'not-a-drop'), {}, 'an unknown slug has no neighbours')
+})
+
+test('prev/next never links to a drop the reader cannot open', async () => {
+  const published = await listDrops()
+  const slugs = new Set(published.map((drop) => drop.slug))
+
+  for (const drop of published) {
+    const { newer, older } = findNeighbours(published, drop.slug)
+    for (const neighbour of [newer, older].filter((it) => it !== undefined)) {
+      assert.ok(slugs.has(neighbour.slug), `${neighbour.slug} would 404 in production`)
+    }
+  }
 })
 
 test('a slug that escapes the drops directory returns nothing', async () => {

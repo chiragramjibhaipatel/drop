@@ -156,6 +156,21 @@ function stripTitle(body: string): string {
   return body.replace(/^#\s+.+$/m, '').trimStart()
 }
 
+/**
+ * The drops either side of `slug` in a newest-first list — what prev/next on a
+ * drop page links to. Pass the same list the page was allowed to see, so a
+ * production page never links out to an unpublished drop.
+ *
+ * ponytail: no wrap-around. At the ends the link is simply absent, which is
+ * honest about there being nothing there. Revisit if the log ever gets long
+ * enough that readers want to cycle.
+ */
+export function findNeighbours(drops: Drop[], slug: string): { newer?: Drop; older?: Drop } {
+  const at = drops.findIndex((drop) => drop.slug === slug)
+  if (at === -1) return {}
+  return { newer: drops[at - 1], older: drops[at + 1] }
+}
+
 /** Filter chips are derived from what is actually published, never hardcoded. */
 export function collectTags(drops: Drop[]): string[] {
   return [...new Set(drops.flatMap((drop) => drop.tags))].sort()
