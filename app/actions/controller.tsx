@@ -11,7 +11,7 @@ import { routes } from '../routes.ts'
 import { DropPage } from '../ui/drop-page.tsx'
 import { HomePage } from '../ui/home-page.tsx'
 import { NotFoundPage } from '../ui/not-found-page.tsx'
-import { parseSubscribeResult } from '../ui/subscribe.ts'
+import { BUILDS_FIELD, parseBuilds, parseSubscribeResult } from '../ui/subscribe.ts'
 import { readThemeCookie } from '../ui/theme.ts'
 
 // Drafts are readable while writing and invisible in production, so the site
@@ -51,7 +51,10 @@ export default createController(routes, {
       const email = form?.get('email')
       // A missing or non-string field falls through as '', which subscribeEmail
       // already answers 'invalid' — no need to pre-judge it here.
-      const result = await subscribeEmail(typeof email === 'string' ? email.trim() : '')
+      const result = await subscribeEmail(
+        typeof email === 'string' ? email.trim() : '',
+        parseBuilds(form?.get(BUILDS_FIELD)),
+      )
 
       // The hydrated form fetches with this Accept header and swaps the
       // result in place — no navigation (app/ui/subscribe-form.tsx).

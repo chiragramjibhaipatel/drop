@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { router } from './router.ts'
+import { BUILDS, parseBuilds } from './ui/subscribe.ts'
 
 const get = (path: string) => router.fetch(new Request(`http://localhost${path}`))
 
@@ -33,6 +34,33 @@ test('a malformed email is turned away, not relayed', async () => {
   for (const body of bodies) {
     const response = await subscribe(body)
     assert.equal(response.headers.get('Location'), '/?subscribed=invalid#subscribe')
+  }
+})
+
+test('the build question is optional and does not block subscribing', async () => {
+  const response = await subscribe({ email: 'reader@example.com' })
+
+  assert.equal(response.headers.get('Location'), '/?subscribed=ok#subscribe')
+})
+
+test('an answer to the build question is accepted', async () => {
+  for (const builds of BUILDS) {
+    const response = await subscribe({ email: 'reader@example.com', builds })
+    assert.equal(response.headers.get('Location'), '/?subscribed=ok#subscribe')
+  }
+})
+
+test('an answer that is not on the list is dropped, not relayed', () => {
+  assert.equal(parseBuilds('Both'), 'Both')
+  assert.equal(parseBuilds('anything else'), null)
+  assert.equal(parseBuilds(undefined), null)
+})
+
+test('the footer offers every build option', async () => {
+  const html = await (await get('/')).text()
+
+  for (const builds of BUILDS) {
+    assert.match(html, new RegExp(`value="${builds.replace('&', '&amp;')}"`))
   }
 })
 

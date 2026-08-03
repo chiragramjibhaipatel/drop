@@ -1,6 +1,6 @@
 import { clientEntry, on, type Handle } from 'remix/ui'
 
-import { parseSubscribeResult, type SubscribeResult } from './subscribe.ts'
+import { BUILDS, BUILDS_FIELD, parseSubscribeResult, type SubscribeResult } from './subscribe.ts'
 
 // `type`, not `interface` — client entry props must be assignable to Remix's
 // SerializableProps index signature, which interfaces don't get.
@@ -98,6 +98,16 @@ export const SubscribeForm = clientEntry(
               {sending ? 'Subscribing…' : 'Subscribe'}
             </button>
           </div>
+
+          <fieldset class="subscribe__builds" disabled={sending}>
+            <legend>What do you build? (optional)</legend>
+            {BUILDS.map((option) => (
+              <label key={option}>
+                <input type="radio" name={BUILDS_FIELD} value={option} />
+                {option}
+              </label>
+            ))}
+          </fieldset>
           <p class="subscribe__pace">{PACE}</p>
           {note}
         </form>

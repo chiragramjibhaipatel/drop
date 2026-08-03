@@ -6,7 +6,7 @@
 //   BEEHIIV_API_KEY        — an API key for the publication
 //   BEEHIIV_PUBLICATION_ID — the `pub_…` id
 
-import type { SubscribeResult } from './ui/subscribe.ts'
+import { BUILDS_FIELD, type Builds, type SubscribeResult } from './ui/subscribe.ts'
 
 // beehiiv is a third party on the reader's critical path: without a deadline a
 // hung upstream holds the connection, the request frame and the parsed form for
@@ -18,7 +18,10 @@ const BEEHIIV_TIMEOUT_MS = 5000
 // browser. Anything vaguely addr-shaped passes; beehiiv validates for real.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export async function subscribeEmail(email: string): Promise<SubscribeResult> {
+export async function subscribeEmail(
+  email: string,
+  builds: Builds | null = null,
+): Promise<SubscribeResult> {
   if (!EMAIL.test(email)) return 'invalid'
 
   const apiKey = process.env.BEEHIIV_API_KEY
@@ -33,7 +36,7 @@ export async function subscribeEmail(email: string): Promise<SubscribeResult> {
       console.error('subscribe: BEEHIIV_API_KEY / BEEHIIV_PUBLICATION_ID are not set')
       return 'error'
     }
-    console.log(`subscribe (not sent to beehiiv): ${email}`)
+    console.log(`subscribe (not sent to beehiiv): ${email} — builds: ${builds ?? 'unanswered'}`)
     return 'ok'
   }
 
@@ -51,6 +54,7 @@ export async function subscribeEmail(email: string): Promise<SubscribeResult> {
           send_welcome_email: true,
           utm_source: 'adrop.in',
           utm_medium: 'site_footer',
+          ...(builds ? { custom_fields: [{ name: BUILDS_FIELD, value: builds }] } : {}),
         }),
         signal: AbortSignal.timeout(BEEHIIV_TIMEOUT_MS),
       },

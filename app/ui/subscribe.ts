@@ -17,3 +17,13 @@ const SUBSCRIBE_RESULTS: SubscribeResult[] = ['ok', 'invalid', 'error']
 export function parseSubscribeResult(value: unknown): SubscribeResult | null {
   return SUBSCRIBE_RESULTS.find((result) => result === value) ?? null
 }
+
+export const BUILDS_FIELD = 'builds'
+
+export const BUILDS = ['Liquid themes', 'Apps & extensions', 'Both'] as const
+
+export type Builds = (typeof BUILDS)[number]
+
+export function parseBuilds(value: unknown): Builds | null {
+  return BUILDS.find((option) => option === value) ?? null
+}
