@@ -343,14 +343,16 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   cursor: pointer;
 }
 .subscribe button:hover { background: var(--accent-wash); }
-.subscribe__pace {
-  font-size: 12px;
+/* Both live inside .footer, so they have to out-specify `.footer p` above —
+   unqualified these lose on specificity and render as plain footer text. */
+.footer .subscribe__pace {
+  font-size: var(--type-meta-size);
   color: var(--soft);
 }
-.subscribe__note { font-size: 13px; }
-.subscribe__note--ok { color: var(--accent-hi); }
-.subscribe__note--invalid,
-.subscribe__note--error { color: var(--text); }
+.footer .subscribe__note { font-size: 13px; }
+.footer .subscribe__note--ok { color: var(--accent-hi); }
+.footer .subscribe__note--invalid,
+.footer .subscribe__note--error { color: var(--text); }
 
 /* ---- Floating theme widget ---- */
 

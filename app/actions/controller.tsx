@@ -1,15 +1,17 @@
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 
+import { createRedirectResponse } from 'remix/response/redirect'
 import { createController } from 'remix/router'
 
 import { collectTags, findNeighbours, getDrop, listDrops } from '../../content/drops.ts'
 import { assetServer } from '../assets.ts'
-import { parseSubscribeResult, subscribeEmail } from '../newsletter.ts'
+import { subscribeEmail } from '../newsletter.ts'
 import { routes } from '../routes.ts'
 import { DropPage } from '../ui/drop-page.tsx'
 import { HomePage } from '../ui/home-page.tsx'
 import { NotFoundPage } from '../ui/not-found-page.tsx'
+import { parseSubscribeResult } from '../ui/subscribe.ts'
 import { readThemeCookie } from '../ui/theme.ts'
 
 // Drafts are readable while writing and invisible in production, so the site
@@ -47,8 +49,9 @@ export default createController(routes, {
     async subscribe({ request }) {
       const form = await request.formData().catch(() => null)
       const email = form?.get('email')
-      const result =
-        typeof email === 'string' ? await subscribeEmail(email.trim()) : ('invalid' as const)
+      // A missing or non-string field falls through as '', which subscribeEmail
+      // already answers 'invalid' — no need to pre-judge it here.
+      const result = await subscribeEmail(typeof email === 'string' ? email.trim() : '')
 
       // The hydrated form fetches with this Accept header and swaps the
       // result in place — no navigation (app/ui/subscribe-form.tsx).
@@ -58,10 +61,10 @@ export default createController(routes, {
 
       // No-JS fallback, redirect-after-post: a refresh can't resubmit, and the
       // fragment drops the reader back on the footer, where the message renders.
-      return new Response(null, {
-        status: 303,
-        headers: { Location: `/?subscribed=${result}#subscribe` },
-      })
+      return createRedirectResponse(
+        `${routes.home.href(null, { subscribed: result })}#subscribe`,
+        303,
+      )
     },
 
     async drop(context) {

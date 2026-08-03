@@ -5,17 +5,22 @@ import { router } from './router.ts'
 
 const get = (path: string) => router.fetch(new Request(`http://localhost${path}`))
 
-const subscribe = (body: Record<string, string>) =>
+// Unset here rather than having newsletter.ts branch on NODE_ENV: with no
+// secrets the relay short-circuits, so these exercise the full submit →
+// redirect → message flow hermetically even on a machine that has the keys
+// exported. Removing this is how you'd test the real beehiiv call.
+delete process.env.BEEHIIV_API_KEY
+delete process.env.BEEHIIV_PUBLICATION_ID
+
+const subscribe = (body: Record<string, string>, headers: Record<string, string> = {}) =>
   router.fetch(
     new Request('http://localhost/subscribe', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...headers },
       body: new URLSearchParams(body),
     }),
   )
 
-// Under NODE_ENV=test the subscribe action never calls beehiiv (app/newsletter.ts),
-// so these exercise the full submit → redirect → message flow hermetically.
 test('subscribing redirects back to the footer with a success message', async () => {
   const response = await subscribe({ email: 'reader@example.com' })
 
@@ -32,15 +37,9 @@ test('a malformed email is turned away, not relayed', async () => {
 })
 
 test('a fetch submission gets JSON in place of the redirect', async () => {
-  const response = await router.fetch(
-    new Request('http://localhost/subscribe', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Accept: 'application/json',
-      },
-      body: new URLSearchParams({ email: 'reader@example.com' }),
-    }),
+  const response = await subscribe(
+    { email: 'reader@example.com' },
+    { Accept: 'application/json' },
   )
 
   assert.equal(response.status, 200)

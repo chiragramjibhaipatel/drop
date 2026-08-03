@@ -1,10 +1,10 @@
 import type { Handle } from 'remix/ui'
 
 import type { Drop } from '../../content/drops.ts'
-import type { SubscribeResult } from '../newsletter.ts'
 import { routes } from '../routes.ts'
 import { Document } from './document.tsx'
 import { Log } from './log.tsx'
+import type { SubscribeResult } from './subscribe.ts'
 import { SubscribeForm } from './subscribe-form.tsx'
 import type { ThemeChoice } from './theme.ts'
 import { ThemeWidget } from './theme-widget.tsx'
@@ -16,6 +16,8 @@ interface HomePageProps {
   subscribed: SubscribeResult | null
   theme: ThemeChoice
 }
+
+const SUBSCRIBE_ACTION = routes.subscribe.href()
 
 const TITLE = 'Chirag — Full-stack Shopify development, documented in public'
 const DESCRIPTION =
@@ -87,7 +89,7 @@ export function HomePage(handle: Handle<HomePageProps>) {
                 .
               </p>
             </div>
-            <SubscribeForm action={routes.subscribe.href()} initial={subscribed} />
+            <SubscribeForm action={SUBSCRIBE_ACTION} initial={subscribed} />
           </div>
         </footer>
 

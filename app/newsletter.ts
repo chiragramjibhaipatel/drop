@@ -6,15 +6,13 @@
 //   BEEHIIV_API_KEY        — an API key for the publication
 //   BEEHIIV_PUBLICATION_ID — the `pub_…` id
 
-/** What the reader is told after submitting, keyed into copy in the footer. */
-export type SubscribeResult = 'ok' | 'invalid' | 'error'
+import type { SubscribeResult } from './ui/subscribe.ts'
 
-const SUBSCRIBE_RESULTS: SubscribeResult[] = ['ok', 'invalid', 'error']
-
-/** Narrow a `?subscribed=` query value to a known result, or null. */
-export function parseSubscribeResult(value: string | null): SubscribeResult | null {
-  return SUBSCRIBE_RESULTS.find((result) => result === value) ?? null
-}
+// beehiiv is a third party on the reader's critical path: without a deadline a
+// hung upstream holds the connection, the request frame and the parsed form for
+// undici's 300s default. Deliberately not chained to `request.signal` — if the
+// reader closes the tab mid-submit we still want the subscription to land.
+const BEEHIIV_TIMEOUT_MS = 5000
 
 // The input is type=email, so this only catches submissions that bypassed the
 // browser. Anything vaguely addr-shaped passes; beehiiv validates for real.
@@ -26,10 +24,11 @@ export async function subscribeEmail(email: string): Promise<SubscribeResult> {
   const apiKey = process.env.BEEHIIV_API_KEY
   const publicationId = process.env.BEEHIIV_PUBLICATION_ID
 
-  // Unconfigured (and always under test): pretend success so the whole flow —
-  // submit, redirect, footer message — can be exercised without a key or a
-  // network call. Production without secrets is a deploy mistake; say so.
-  if (!apiKey || !publicationId || process.env.NODE_ENV === 'test') {
+  // Unconfigured: pretend success so the whole flow — submit, redirect, footer
+  // message — can be exercised without a key or a network call. Tests unset the
+  // secrets themselves (app/router.test.ts) rather than this branching on the
+  // runner. Production without secrets is a deploy mistake; say so.
+  if (!apiKey || !publicationId) {
     if (process.env.NODE_ENV === 'production') {
       console.error('subscribe: BEEHIIV_API_KEY / BEEHIIV_PUBLICATION_ID are not set')
       return 'error'
@@ -53,6 +52,7 @@ export async function subscribeEmail(email: string): Promise<SubscribeResult> {
           utm_source: 'adrop.in',
           utm_medium: 'site_footer',
         }),
+        signal: AbortSignal.timeout(BEEHIIV_TIMEOUT_MS),
       },
     )
 
