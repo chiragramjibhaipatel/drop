@@ -1,8 +1,11 @@
 import type { Handle } from 'remix/ui'
 
 import type { Drop } from '../../content/drops.ts'
+import type { SubscribeResult } from '../newsletter.ts'
+import { routes } from '../routes.ts'
 import { Document } from './document.tsx'
 import { Log } from './log.tsx'
+import { SubscribeForm } from './subscribe-form.tsx'
 import type { ThemeChoice } from './theme.ts'
 import { ThemeWidget } from './theme-widget.tsx'
 
@@ -10,6 +13,7 @@ interface HomePageProps {
   drops: Drop[]
   tags: string[]
   preview: boolean
+  subscribed: SubscribeResult | null
   theme: ThemeChoice
 }
 
@@ -19,7 +23,7 @@ const DESCRIPTION =
 
 export function HomePage(handle: Handle<HomePageProps>) {
   return () => {
-    const { drops, tags, preview, theme } = handle.props
+    const { drops, tags, preview, subscribed, theme } = handle.props
     // The first fold is the latest *published* drop — never a draft, even in dev.
     const latest = drops.find((drop) => !drop.upcoming)
 
@@ -83,14 +87,7 @@ export function HomePage(handle: Handle<HomePageProps>) {
                 .
               </p>
             </div>
-            {/* Not wired to beehiiv yet — the field is deliberately inert. */}
-            <form class="subscribe" method="get" action="#">
-              <label for="email">New tutorials, monthly</label>
-              <div class="subscribe__row">
-                <input id="email" name="email" type="email" placeholder="you@example.com" />
-                <button type="submit">Subscribe</button>
-              </div>
-            </form>
+            <SubscribeForm action={routes.subscribe.href()} initial={subscribed} />
           </div>
         </footer>
 

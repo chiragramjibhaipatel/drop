@@ -5,6 +5,7 @@ import { createController } from 'remix/router'
 
 import { collectTags, findNeighbours, getDrop, listDrops } from '../../content/drops.ts'
 import { assetServer } from '../assets.ts'
+import { parseSubscribeResult, subscribeEmail } from '../newsletter.ts'
 import { routes } from '../routes.ts'
 import { DropPage } from '../ui/drop-page.tsx'
 import { HomePage } from '../ui/home-page.tsx'
@@ -37,9 +38,30 @@ export default createController(routes, {
           drops={drops}
           tags={collectTags(drops)}
           preview={includeDrafts}
+          subscribed={parseSubscribeResult(context.url.searchParams.get('subscribed'))}
           theme={readThemeCookie(context.request.headers.get('Cookie'))}
         />,
       )
+    },
+
+    async subscribe({ request }) {
+      const form = await request.formData().catch(() => null)
+      const email = form?.get('email')
+      const result =
+        typeof email === 'string' ? await subscribeEmail(email.trim()) : ('invalid' as const)
+
+      // The hydrated form fetches with this Accept header and swaps the
+      // result in place — no navigation (app/ui/subscribe-form.tsx).
+      if (request.headers.get('Accept')?.includes('application/json')) {
+        return Response.json({ result })
+      }
+
+      // No-JS fallback, redirect-after-post: a refresh can't resubmit, and the
+      // fragment drops the reader back on the footer, where the message renders.
+      return new Response(null, {
+        status: 303,
+        headers: { Location: `/?subscribed=${result}#subscribe` },
+      })
     },
 
     async drop(context) {

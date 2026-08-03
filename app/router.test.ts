@@ -5,6 +5,62 @@ import { router } from './router.ts'
 
 const get = (path: string) => router.fetch(new Request(`http://localhost${path}`))
 
+const subscribe = (body: Record<string, string>) =>
+  router.fetch(
+    new Request('http://localhost/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(body),
+    }),
+  )
+
+// Under NODE_ENV=test the subscribe action never calls beehiiv (app/newsletter.ts),
+// so these exercise the full submit → redirect → message flow hermetically.
+test('subscribing redirects back to the footer with a success message', async () => {
+  const response = await subscribe({ email: 'reader@example.com' })
+
+  assert.equal(response.status, 303)
+  assert.equal(response.headers.get('Location'), '/?subscribed=ok#subscribe')
+})
+
+test('a malformed email is turned away, not relayed', async () => {
+  const bodies: Record<string, string>[] = [{}, { email: 'not-an-email' }, { email: 'a b@example.com' }]
+  for (const body of bodies) {
+    const response = await subscribe(body)
+    assert.equal(response.headers.get('Location'), '/?subscribed=invalid#subscribe')
+  }
+})
+
+test('a fetch submission gets JSON in place of the redirect', async () => {
+  const response = await router.fetch(
+    new Request('http://localhost/subscribe', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json',
+      },
+      body: new URLSearchParams({ email: 'reader@example.com' }),
+    }),
+  )
+
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { result: 'ok' })
+})
+
+test('the footer shows the outcome after the redirect', async () => {
+  const response = await get('/?subscribed=ok')
+
+  assert.equal(response.status, 200)
+  assert.match(await response.text(), /the next drop lands in your inbox/)
+})
+
+test('an unknown subscribed value renders no message', async () => {
+  const response = await get('/?subscribed=<script>alert(1)</script>')
+
+  assert.equal(response.status, 200)
+  assert.doesNotMatch(await response.text(), /subscribe__note/)
+})
+
 test('a missing shot renders a placeholder image', async () => {
   const response = await get('/drops/001-fullscreen-app-window/shot-1.png')
 
