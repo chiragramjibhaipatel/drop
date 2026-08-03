@@ -19,7 +19,7 @@ interface HomePageProps {
 
 const TITLE = 'Chirag — Full-stack Shopify development, documented in public'
 const DESCRIPTION =
-  'I build Shopify apps, checkout extensions and Remix storefronts — and publish what production teaches me.'
+  'I build Shopify Liquid themes, apps, checkout extensions and Remix storefronts — and publish what production teaches me.'
 
 export function HomePage(handle: Handle<HomePageProps>) {
   return () => {
@@ -96,8 +96,9 @@ export function HomePage(handle: Handle<HomePageProps>) {
             <div class="kicker">Shopify · Remix · Full-stack</div>
             <h2 class="hero__title">Full-stack Shopify development, documented in public.</h2>
             <p>
-              I'm Chirag. I build Shopify apps, checkout extensions and Remix storefronts — and
-              publish what production teaches me as tutorials, one-minute videos and working notes.
+              I'm Chirag. I build Shopify Liquid themes, apps, checkout extensions and Remix
+              storefronts — and publish what production teaches me as tutorials, one-minute videos
+              and working notes.
             </p>
           </div>
           <div class="placeholder" style={{ height: '380px' }}>
