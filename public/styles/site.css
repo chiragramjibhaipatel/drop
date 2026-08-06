@@ -266,6 +266,12 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 .hero__actions { display: flex; gap: var(--space-3); margin-top: var(--space-2); flex-wrap: wrap; }
 
+.portrait {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
 .placeholder {
   width: 100%;
   border-radius: var(--radius-md);
