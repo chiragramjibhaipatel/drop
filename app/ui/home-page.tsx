@@ -103,9 +103,14 @@ export function HomePage(handle: Handle<HomePageProps>) {
               and working notes.
             </p>
           </div>
-          <div class="placeholder" style={{ height: '380px' }}>
-            <span>portrait — dark background works best</span>
-          </div>
+          <img
+            class="portrait"
+            src="/portrait.jpg"
+            width="800"
+            height="800"
+            alt="Chirag"
+            loading="lazy"
+          />
         </section>
 
         <ThemeWidget theme={theme} />
