@@ -508,6 +508,32 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   color: var(--soft);
   margin-bottom: var(--space-6);
 }
+.upcoming__status { color: var(--accent-hi); }
+.upcoming__bare { color: var(--muted); margin-bottom: var(--space-6); }
+.upcoming__subscribe {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-hairline-soft);
+}
+.upcoming__prompt { color: var(--soft); margin-bottom: var(--space-3); }
+
+.covers { margin-top: var(--space-7); }
+.covers__title {
+  font-family: var(--font-display);
+  font-size: var(--type-meta-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+  margin-bottom: var(--space-3);
+}
+.covers__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+}
+.covers__list li { color: var(--muted); }
+
 .article h1 {
   font-family: var(--font-display);
   font-weight: var(--type-hero-weight);

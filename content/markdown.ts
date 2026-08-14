@@ -67,10 +67,13 @@ export async function renderMarkdown(source: string): Promise<string> {
  * code is unwrapped. Drop titles routinely contain API names in backticks.
  */
 export function extractTitle(source: string): string | undefined {
-  return source
-    .match(/^#\s+(.+)$/m)?.[1]
-    ?.replace(/`([^`]+)`/g, '$1')
-    .trim()
+  const heading = source.match(/^#\s+(.+)$/m)?.[1]
+  return heading ? unwrapInlineCode(heading).trim() : undefined
+}
+
+/** Backticks show literally anywhere markdown isn't rendered — titles, list rows. */
+export function unwrapInlineCode(text: string): string {
+  return text.replace(/`([^`]+)`/g, '$1')
 }
 
 /** Whole words, for reading time. Fences are counted — code is read too, slower. */

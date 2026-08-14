@@ -16,6 +16,7 @@ export interface DocumentProps {
    * means no environment variable to forget on a new host.
    */
   origin?: string
+  noIndex?: boolean
   /** Read from the reader's cookie, so first paint is already their palette. */
   theme: ThemeChoice
 }
@@ -34,7 +35,7 @@ const gaId = process.env.GA_MEASUREMENT_ID
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
-    const { children, title, description, type = 'website', origin, theme } = handle.props
+    const { children, title, description, type = 'website', origin, noIndex, theme } = handle.props
     const cardImage = origin ? new URL(CARD_IMAGE, origin).href : CARD_IMAGE
 
     return (
@@ -52,6 +53,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <title>{title}</title>
           {description ? <meta name="description" content={description} /> : null}
           <meta name="author" content="Chirag Ramjibhai Patel" />
+          {noIndex ? <meta name="robots" content="noindex, follow" /> : null}
 
           <meta property="og:type" content={type} />
           <meta property="og:site_name" content={SITE_NAME} />

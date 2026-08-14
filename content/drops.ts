@@ -9,7 +9,13 @@ import * as path from 'node:path'
 
 import matter from 'gray-matter'
 
-import { countWords, extractSummary, extractTitle, renderMarkdown } from './markdown.ts'
+import {
+  countWords,
+  extractSummary,
+  extractTitle,
+  renderMarkdown,
+  unwrapInlineCode,
+} from './markdown.ts'
 
 const DROPS_DIR = path.join(process.cwd(), 'drops')
 const WORDS_PER_MINUTE = 220
@@ -30,6 +36,7 @@ export type Drop = {
   upcoming: boolean
   /** Opening prose, trimmed for a meta description and a link preview. */
   description?: string
+  hasTeaser: boolean
   written: string
   readingTime: string
   href: string
@@ -40,6 +47,11 @@ export type DropPage = Drop & {
   /** Frontmatter's honest record of what this was actually verified against. */
   verifiedAgainst?: string
   shopifyApiVersion?: string
+}
+
+export type DropTeaser = Drop & {
+  teaserHtml?: string
+  covers: string[]
 }
 
 export class DropError extends Error {}
@@ -60,6 +72,7 @@ function parse(
 
   const minutes = Math.max(1, Math.round(countWords(content) / WORDS_PER_MINUTE))
   const status: DropStatus = data.status ?? 'draft'
+  const hasTeaser = typeof data.teaser === 'string' && data.teaser.trim().length > 0
 
   return {
     body: content,
@@ -72,12 +85,8 @@ function parse(
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       status,
       upcoming: status !== 'published',
-      // A hand-written teaser beats a machine-cut opening line, so it wins when
-      // the author supplied one.
-      description:
-        typeof data.teaser === 'string' && data.teaser.trim()
-          ? extractSummary(data.teaser)
-          : extractSummary(content),
+      description: hasTeaser ? extractSummary(String(data.teaser)) : extractSummary(content),
+      hasTeaser,
       written: toIsoDate(data.written),
       readingTime: `${minutes} min`,
       href: `/drops/${slug}`,
@@ -90,17 +99,9 @@ async function readDrop(slug: string) {
   return parse(slug, source)
 }
 
-export interface ListOptions {
-  /**
-   * For `getDrop`: drafts are readable while writing, never in production.
-   * For `listDrops`: unpublished drops are listed as "upcoming" — the homepage
-   * passes true so readers can see what's coming, without being able to open it.
-   */
-  includeDrafts?: boolean
-}
+export const DRAFTS_VISIBLE = process.env.NODE_ENV === 'development'
 
-/** Newest first. The homepage sorts client-side from here. */
-export async function listDrops({ includeDrafts = false }: ListOptions = {}): Promise<Drop[]> {
+export async function listDrops(): Promise<Drop[]> {
   const entries = await fs.readdir(DROPS_DIR)
   const slugs = entries.filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3))
 
@@ -109,44 +110,64 @@ export async function listDrops({ includeDrafts = false }: ListOptions = {}): Pr
       try {
         return (await readDrop(slug)).drop
       } catch (error) {
-        // Unpublished drops now reach production listings, so a half-written
-        // one must not take the whole homepage down with it.
         console.warn(`Skipping ${slug}.md — ${(error as Error).message}`)
         return undefined
       }
     }),
   )
 
-  return drops
-    .filter((drop) => drop !== undefined)
-    .filter((drop) => !drop.upcoming || includeDrafts)
-    .sort((a, b) => b.number - a.number)
+  return drops.filter((drop) => drop !== undefined).sort((a, b) => b.number - a.number)
 }
 
-/** The full article. Returns undefined when there is no such drop. */
-export async function getDrop(
-  slug: string,
-  { includeDrafts = false }: ListOptions = {},
-): Promise<DropPage | undefined> {
-  // Reject anything that could climb out of drops/ before it reaches the disk.
+export function publishedOnly(drops: Drop[]): Drop[] {
+  return drops.filter((drop) => !drop.upcoming)
+}
+
+async function load(slug: string) {
   if (!/^[a-z0-9-]+$/.test(slug)) return undefined
 
-  let parsed
   try {
-    parsed = await readDrop(slug)
+    return await readDrop(slug)
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined
     throw error
   }
+}
 
+async function toArticle(parsed: Awaited<ReturnType<typeof readDrop>>): Promise<DropPage> {
   const { drop, body, data } = parsed
-  if (drop.status !== 'published' && !includeDrafts) return undefined
-
   return {
     ...drop,
     html: await renderMarkdown(stripTitle(body)),
     verifiedAgainst: data.verified_against ? String(data.verified_against) : undefined,
     shopifyApiVersion: data.shopify_api_version ? String(data.shopify_api_version) : undefined,
+  }
+}
+
+export async function getDrop(slug: string): Promise<DropPage | undefined> {
+  const parsed = await load(slug)
+  if (!parsed || parsed.drop.status !== 'published') return undefined
+  return toArticle(parsed)
+}
+
+export async function getDraftPreview(slug: string): Promise<DropPage | undefined> {
+  if (!DRAFTS_VISIBLE) return undefined
+  const parsed = await load(slug)
+  if (!parsed || parsed.drop.status === 'published') return undefined
+  return toArticle(parsed)
+}
+
+export async function getTeaser(slug: string): Promise<DropTeaser | undefined> {
+  const parsed = await load(slug)
+  if (!parsed || parsed.drop.status === 'published') return undefined
+
+  const { drop, data } = parsed
+  return {
+    ...drop,
+    teaserHtml: typeof data.teaser === 'string' ? await renderMarkdown(data.teaser) : undefined,
+    covers: Array.isArray(data.covers)
+      ? data.covers.map((item) => unwrapInlineCode(String(item)))
+      : [],
   }
 }
 

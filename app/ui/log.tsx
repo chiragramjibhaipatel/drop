@@ -5,7 +5,7 @@ import type { Drop } from '../../content/drops.ts'
 type LogProps = {
   drops: Drop[]
   tags: string[]
-  /** In dev, upcoming rows link through so drafts can be previewed. */
+  /** In dev, a bare draft with no teaser is still readable in full. */
   preview: boolean
 }
 
@@ -91,9 +91,9 @@ export const Log = clientEntry(
                 </>
               )
 
-              // Upcoming drops have nothing to open yet — `getDrop` 404s them in
-              // production, so the row is inert rather than a broken promise.
-              return drop.upcoming && !preview ? (
+              const opens = !drop.upcoming || drop.hasTeaser || preview
+
+              return !opens ? (
                 <div key={drop.slug} class="log-row log-row--upcoming">
                   {cells}
                 </div>

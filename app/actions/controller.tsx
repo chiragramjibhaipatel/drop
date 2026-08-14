@@ -4,19 +4,25 @@ import * as path from 'node:path'
 import { createRedirectResponse } from 'remix/response/redirect'
 import { createController } from 'remix/router'
 
-import { collectTags, findNeighbours, getDrop, listDrops } from '../../content/drops.ts'
+import {
+  collectTags,
+  DRAFTS_VISIBLE,
+  findNeighbours,
+  getDraftPreview,
+  getDrop,
+  getTeaser,
+  listDrops,
+  publishedOnly,
+} from '../../content/drops.ts'
 import { assetServer } from '../assets.ts'
 import { subscribeEmail } from '../newsletter.ts'
 import { routes } from '../routes.ts'
 import { DropPage } from '../ui/drop-page.tsx'
 import { HomePage } from '../ui/home-page.tsx'
 import { NotFoundPage } from '../ui/not-found-page.tsx'
+import { UpcomingPage } from '../ui/upcoming-page.tsx'
 import { BUILDS_FIELD, parseBuilds, parseSubscribeResult } from '../ui/subscribe.ts'
 import { readThemeCookie } from '../ui/theme.ts'
-
-// Drafts are readable while writing and invisible in production, so the site
-// is never empty locally just because nothing has shipped yet.
-const includeDrafts = process.env.NODE_ENV !== 'production'
 
 const SHOT_TYPES: Record<string, string> = {
   '.png': 'image/png',
@@ -34,12 +40,12 @@ export default createController(routes, {
 
     async home(context) {
       // The log always lists unpublished drops as "upcoming"; only dev links them.
-      const drops = await listDrops({ includeDrafts: true })
+      const drops = await listDrops()
       return context.render(
         <HomePage
           drops={drops}
           tags={collectTags(drops)}
-          preview={includeDrafts}
+          preview={DRAFTS_VISIBLE}
           subscribed={parseSubscribeResult(context.url.searchParams.get('subscribed'))}
           origin={context.url.origin}
           theme={readThemeCookie(context.request.headers.get('Cookie'))}
@@ -74,16 +80,27 @@ export default createController(routes, {
     async drop(context) {
       const theme = readThemeCookie(context.request.headers.get('Cookie'))
       const origin = context.url.origin
-      const drop = await getDrop(context.params.slug, { includeDrafts })
-      if (!drop) {
-        return context.render(<NotFoundPage origin={origin} theme={theme} />, { status: 404 })
+      const slug = context.params.slug
+      const published = publishedOnly(await listDrops())
+
+      const article = (await getDrop(slug)) ?? (await getDraftPreview(slug))
+      if (article) {
+        const { newer, older } = findNeighbours(published, article.slug)
+        return context.render(
+          <DropPage drop={article} newer={newer} older={older} origin={origin} theme={theme} />,
+        )
       }
-      // Same visibility rule as the page itself, so prev/next can never point
-      // at a drop this reader is not allowed to open.
-      const { newer, older } = findNeighbours(await listDrops({ includeDrafts }), drop.slug)
-      return context.render(
-        <DropPage drop={drop} newer={newer} older={older} origin={origin} theme={theme} />,
-      )
+
+      const teaser = await getTeaser(slug)
+      if (teaser) {
+        return context.render(
+          <UpcomingPage drop={teaser} latest={published[0]} origin={origin} theme={theme} />,
+        )
+      }
+
+      return context.render(<NotFoundPage origin={origin} theme={theme} />, {
+        status: 404,
+      })
     },
 
     async shot({ params }) {
@@ -99,7 +116,9 @@ export default createController(routes, {
 
       try {
         const file = await fs.readFile(path.join(process.cwd(), 'drops', params.slug, params.file))
-        return new Response(new Uint8Array(file), { headers: { 'Content-Type': type } })
+        return new Response(new Uint8Array(file), {
+          headers: { 'Content-Type': type },
+        })
       } catch {
         // Shots are captured by hand, so a drop is often written before its
         // images exist. Show the gap instead of a broken-image icon.
