@@ -31,7 +31,17 @@ export function render() {
           },
         })
 
-        return createHtmlResponse(stream, init)
+        // The document is personalised: <html data-theme/data-mode> is rendered
+        // from the reader's theme cookie. Without Vary any cache may hand one
+        // reader's palette to another, and with no Cache-Control at all the
+        // browser falls back to heuristic freshness and re-serves a stored copy
+        // on a fresh visit — which reads as "light mode randomly doesn't work
+        // until I navigate", since only the first document comes from the cache.
+        const headers = new Headers(init?.headers)
+        headers.set('Cache-Control', 'private, no-cache')
+        headers.set('Vary', 'Cookie')
+
+        return createHtmlResponse(stream, { ...init, headers })
       },
   )
 }
