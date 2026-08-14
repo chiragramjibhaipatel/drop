@@ -10,15 +10,22 @@ interface DropPageProps {
   /** Absent at the ends of the log — there is no wrap-around. */
   newer?: Drop
   older?: Drop
+  origin: string
   theme: ThemeChoice
 }
 
 export function DropPage(handle: Handle<DropPageProps>) {
   return () => {
-    const { drop, newer, older, theme } = handle.props
+    const { drop, newer, older, origin, theme } = handle.props
 
     return (
-      <Document title={`${drop.title} — Chirag`} theme={theme}>
+      <Document
+        title={`${drop.title} — Chirag`}
+        description={drop.description}
+        type="article"
+        origin={origin}
+        theme={theme}
+      >
         {/* Reading progress. Styled only where scroll timelines exist, so
             elsewhere it is an empty div that paints nothing. */}
         <div class="read-progress" aria-hidden="true" />

@@ -77,3 +77,43 @@ export function extractTitle(source: string): string | undefined {
 export function countWords(source: string): number {
   return source.split(/\s+/).filter(Boolean).length
 }
+
+const SUMMARY_LIMIT = 155
+
+/**
+ * The drop's opening paragraph as plain prose, for a meta description.
+ *
+ * Search engines and link previews show roughly 155 characters and cut mid-word
+ * if you let them, so this trims on a word boundary instead. Structural openers
+ * — headings, quotes, lists, fences, comments — are skipped: every drop leads
+ * with a paragraph, and one that doesn't should fall back rather than emit
+ * markup as a description.
+ */
+export function extractSummary(source: string, limit = SUMMARY_LIMIT): string | undefined {
+  const body = source.replace(/^#\s+.+$/m, '')
+  const paragraph = body
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .find((block) => block && !/^(#{1,6}\s|>|[-*+]\s|\d+\.\s|```|<!--|<)/.test(block))
+
+  if (!paragraph) return undefined
+
+  const text = paragraph
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (!text) return undefined
+  if (text.length <= limit) return text
+
+  const clipped = text.slice(0, limit)
+  const lastSpace = clipped.lastIndexOf(' ')
+  const trimmed = clipped
+    .slice(0, lastSpace > 0 ? lastSpace : clipped.length)
+    .replace(/[\s,;:.—-]+$/, '')
+  return `${trimmed}…`
+}

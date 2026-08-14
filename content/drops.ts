@@ -9,7 +9,7 @@ import * as path from 'node:path'
 
 import matter from 'gray-matter'
 
-import { countWords, extractTitle, renderMarkdown } from './markdown.ts'
+import { countWords, extractSummary, extractTitle, renderMarkdown } from './markdown.ts'
 
 const DROPS_DIR = path.join(process.cwd(), 'drops')
 const WORDS_PER_MINUTE = 220
@@ -28,6 +28,8 @@ export type Drop = {
   status: DropStatus
   /** Anything not yet published — the log lists these above what's shipped. */
   upcoming: boolean
+  /** Opening prose, trimmed for a meta description and a link preview. */
+  description?: string
   written: string
   readingTime: string
   href: string
@@ -70,6 +72,12 @@ function parse(
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       status,
       upcoming: status !== 'published',
+      // A hand-written teaser beats a machine-cut opening line, so it wins when
+      // the author supplied one.
+      description:
+        typeof data.teaser === 'string' && data.teaser.trim()
+          ? extractSummary(data.teaser)
+          : extractSummary(content),
       written: toIsoDate(data.written),
       readingTime: `${minutes} min`,
       href: `/drops/${slug}`,

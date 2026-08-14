@@ -14,6 +14,7 @@ interface HomePageProps {
   tags: string[]
   preview: boolean
   subscribed: SubscribeResult | null
+  origin: string
   theme: ThemeChoice
 }
 
@@ -25,12 +26,12 @@ const DESCRIPTION =
 
 export function HomePage(handle: Handle<HomePageProps>) {
   return () => {
-    const { drops, tags, preview, subscribed, theme } = handle.props
+    const { drops, tags, preview, subscribed, origin, theme } = handle.props
     // The first fold is the latest *published* drop — never a draft, even in dev.
     const latest = drops.find((drop) => !drop.upcoming)
 
     return (
-      <Document title={TITLE} description={DESCRIPTION} theme={theme}>
+      <Document title={TITLE} description={DESCRIPTION} origin={origin} theme={theme}>
         <section class="fold-latest">
           {latest ? (
             <div class="latest">

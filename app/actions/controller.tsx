@@ -41,6 +41,7 @@ export default createController(routes, {
           tags={collectTags(drops)}
           preview={includeDrafts}
           subscribed={parseSubscribeResult(context.url.searchParams.get('subscribed'))}
+          origin={context.url.origin}
           theme={readThemeCookie(context.request.headers.get('Cookie'))}
         />,
       )
@@ -72,14 +73,17 @@ export default createController(routes, {
 
     async drop(context) {
       const theme = readThemeCookie(context.request.headers.get('Cookie'))
+      const origin = context.url.origin
       const drop = await getDrop(context.params.slug, { includeDrafts })
       if (!drop) {
-        return context.render(<NotFoundPage theme={theme} />, { status: 404 })
+        return context.render(<NotFoundPage origin={origin} theme={theme} />, { status: 404 })
       }
       // Same visibility rule as the page itself, so prev/next can never point
       // at a drop this reader is not allowed to open.
       const { newer, older } = findNeighbours(await listDrops({ includeDrafts }), drop.slug)
-      return context.render(<DropPage drop={drop} newer={newer} older={older} theme={theme} />)
+      return context.render(
+        <DropPage drop={drop} newer={newer} older={older} origin={origin} theme={theme} />,
+      )
     },
 
     async shot({ params }) {

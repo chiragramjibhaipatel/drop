@@ -29,6 +29,46 @@ test('inline code in a title is unwrapped for plain-text use', async () => {
   )
 })
 
+test('every drop carries a description short enough to survive a search result', async () => {
+  const drops = await listDrops({ includeDrafts: true })
+
+  for (const drop of drops) {
+    assert.ok(drop.description, `${drop.slug} should describe itself for search and link previews`)
+    assert.ok(
+      drop.description.length <= 156,
+      `${drop.slug} description is ${drop.description.length} chars — it would be cut mid-sentence`,
+    )
+  }
+})
+
+test('a description is prose, not leftover markdown', async () => {
+  const drops = await listDrops({ includeDrafts: true })
+
+  for (const drop of drops) {
+    const description = drop.description ?? ''
+    assert.ok(!description.includes('`'), `${drop.slug} leaks a backtick into its description`)
+    assert.ok(!/\[.+\]\(/.test(description), `${drop.slug} leaks a markdown link`)
+    assert.ok(!description.startsWith('#'), `${drop.slug} starts its description on a heading`)
+    assert.doesNotMatch(
+      description,
+      /[\s,;:—-]…$/u,
+      `${drop.slug} trails a space or dangling punctuation before its ellipsis`,
+    )
+  }
+})
+
+test('a hand-written teaser outranks the opening paragraph', async () => {
+  const drops = await listDrops({ includeDrafts: true })
+  const teased = drops.find((drop) => drop.slug === '006-blurhash-without-image-metafields')
+
+  assert.ok(teased, 'drop 006 is the fixture here — update this test if it is renamed')
+  assert.match(
+    teased.description ?? '',
+    /^Shopify has nowhere to put a BlurHash/,
+    'the teaser is written for a stranger; the body opening is not',
+  )
+})
+
 test('written dates are plain days, not timestamps', async () => {
   const drops = await listDrops({ includeDrafts: true })
   for (const drop of drops) {
