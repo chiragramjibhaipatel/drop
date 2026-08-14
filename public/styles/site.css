@@ -318,6 +318,14 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .mail-link { color: var(--accent-hi); border-bottom: 1px solid var(--accent); }
 .mail-link:hover { color: var(--accent); }
 
+.elsewhere { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.elsewhere__link {
+  font-size: var(--type-meta-size);
+  color: var(--muted);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.elsewhere__link:hover { color: var(--accent-hi); border-bottom-color: var(--accent); }
+
 .subscribe { display: flex; flex-direction: column; gap: var(--space-2); }
 .subscribe label {
   font-size: var(--type-label-size);

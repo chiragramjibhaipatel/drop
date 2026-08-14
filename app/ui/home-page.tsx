@@ -20,6 +20,13 @@ interface HomePageProps {
 
 const SUBSCRIBE_ACTION = routes.subscribe.href()
 
+// rel="me" is what lets a reader — and a search engine — treat these as the same
+// person as the site, rather than links that merely happen to be here.
+const PROFILES = [
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/chirag-ramjibhai-patel/' },
+  { name: 'X', href: 'https://x.com/chirag_r__patel' },
+]
+
 const TITLE = 'Chirag — Full-stack Shopify development, documenting in public'
 const DESCRIPTION =
   'I build Shopify Liquid themes, apps, checkout extensions and Remix storefronts — and publish what production teaches me.'
@@ -103,6 +110,15 @@ export function HomePage(handle: Handle<HomePageProps>) {
               storefronts — and publish what production teaches me as tutorials, one-minute videos
               and working notes.
             </p>
+            <ul class="elsewhere">
+              {PROFILES.map((profile) => (
+                <li key={profile.href}>
+                  <a class="elsewhere__link" href={profile.href} rel="me noopener" target="_blank">
+                    {profile.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           <img
             class="portrait"
