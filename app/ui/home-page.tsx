@@ -20,7 +20,7 @@ interface HomePageProps {
 
 const SUBSCRIBE_ACTION = routes.subscribe.href()
 
-const TITLE = 'Chirag — Full-stack Shopify development, documented in public'
+const TITLE = 'Chirag — Full-stack Shopify development, documenting in public'
 const DESCRIPTION =
   'I build Shopify Liquid themes, apps, checkout extensions and Remix storefronts — and publish what production teaches me.'
 
@@ -97,7 +97,7 @@ export function HomePage(handle: Handle<HomePageProps>) {
         <section class="split hero fold-hero" id="about">
           <div class="hero__stack">
             <div class="kicker">Shopify · Remix · Full-stack</div>
-            <h2 class="hero__title">Full-stack Shopify development, documented in public.</h2>
+            <h2 class="hero__title">Full-stack Shopify development, documenting in public.</h2>
             <p>
               I'm Chirag. I build Shopify Liquid themes, apps, checkout extensions and Remix
               storefronts — and publish what production teaches me as tutorials, one-minute videos
